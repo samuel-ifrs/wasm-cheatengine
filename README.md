@@ -5,7 +5,7 @@
 <h1 align="center">Wasm Cheat Engine</h1>
 
 <p align="center">
-  <b><a href="#english">English</a></b> · <b><a href="#português">Português</a></b>
+  <b><a href="https://devsa.com.br/wasm-cheat-engine/">Website</a></b> · <b><a href="#english">English</a></b> · <b><a href="#português">Português</a></b>
 </p>
 
 > 🌐 The extension is available in **English, Português (Brasil), Español, Deutsch, Français, Italiano, Русский, 日本語, 简体中文 and 繁體中文**, following your browser language (English is the fallback).
@@ -160,6 +160,10 @@ Manual test pages (`python3 -m http.server -d test 8000`):
 - `test/index.html`: wasm on the page itself
 - `test/worker.html`: wasm inside a Web Worker (`?module` for a module worker)
 - `test/worker-csp.html`: same, with a CSP that forbids `blob:` workers (the game must keep working)
+
+### Credits
+
+The idea, the name and the workflow come from [Cheat Engine](https://www.cheatengine.org/), the classic open source memory scanner created by Eric Heijnen ("Dark Byte") ([GitHub](https://github.com/cheat-engine/cheat-engine)). First and next scans, the address table with frozen values and the pointer scan with rescan all follow the way Cheat Engine does things, adapted to WebAssembly. Wasm Cheat Engine is an independent project, not affiliated with or endorsed by Cheat Engine, and shares no code with it.
 
 ### Privacy
 
@@ -318,6 +322,10 @@ Páginas para teste manual (`python3 -m http.server -d test 8000`):
 - `test/index.html`: wasm na própria página
 - `test/worker.html`: wasm dentro de um Web Worker (`?module` para worker do tipo module)
 - `test/worker-csp.html`: o mesmo, com um CSP que proíbe workers `blob:` (o jogo tem que continuar funcionando)
+
+### Créditos
+
+A ideia, o nome e o fluxo de uso vêm do [Cheat Engine](https://www.cheatengine.org/), o clássico scanner de memória open source criado por Eric Heijnen ("Dark Byte") ([GitHub](https://github.com/cheat-engine/cheat-engine)). Primeira e próximas buscas, a tabela de endereços com valores congelados e a busca de ponteiros com rescan seguem o jeito do Cheat Engine, adaptados pra WebAssembly. A Wasm Cheat Engine é um projeto independente, sem afiliação nem endosso do Cheat Engine, e não compartilha código com ele.
 
 ### Privacidade
 

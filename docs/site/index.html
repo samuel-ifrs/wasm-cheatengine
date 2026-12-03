@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Wasm Cheat Engine: a Cheat Engine for WebAssembly games</title>
+    <meta name="description" content="Chrome extension to scan, edit and freeze values in the WebAssembly memory of web games, including games running in Web Workers. Pointer scan like Cheat Engine." />
+    <meta property="og:title" content="Wasm Cheat Engine" />
+    <meta property="og:description" content="A Cheat Engine for WebAssembly games, right inside Chrome." />
+    <meta property="og:image" content="https://devsa.com.br/wasm-cheat-engine/marquee.png" />
+    <link rel="icon" href="icon128.png" />
+    <style>
+      :root {
+        --bg: #0f1418;
+        --card: #161d22;
+        --line: #26313a;
+        --text: #e3e8ec;
+        --muted: #93a1ab;
+        --accent: #1fa3a0;
+        --accent-2: #63d2ff;
+        color-scheme: dark;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        background: radial-gradient(1200px 600px at 20% -10%, #17323a 0%, transparent 60%), var(--bg);
+        color: var(--text);
+        font: 17px/1.6 system-ui, -apple-system, 'Segoe UI', 'Noto Sans', sans-serif;
+      }
+      a { color: var(--accent-2); }
+      .wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+      header { display: flex; justify-content: flex-end; padding: 18px 0 0; }
+      .lang button {
+        background: none; border: 1px solid var(--line); color: var(--muted);
+        border-radius: 6px; padding: 4px 10px; cursor: pointer; font: inherit; font-size: 14px;
+      }
+      .lang button.on { color: var(--text); border-color: var(--accent); }
+      .hero { display: grid; grid-template-columns: 1fr 1.25fr; gap: 48px; align-items: center; padding: 40px 0 56px; }
+      .hero img.icon { width: 96px; height: 96px; }
+      h1 { font-size: 52px; line-height: 1.05; margin: 18px 0 6px; }
+      h1 span { color: var(--accent); display: block; font-size: 40px; }
+      .tag { color: var(--muted); font-size: 20px; margin: 14px 0 26px; }
+      .btns { display: flex; flex-wrap: wrap; gap: 12px; }
+      .btn {
+        display: inline-block; text-decoration: none; padding: 11px 18px; border-radius: 9px;
+        border: 1px solid var(--line); color: var(--text); background: #1b252c; font-weight: 600; font-size: 16px;
+      }
+      .btn.primary { background: var(--accent); border-color: var(--accent); color: #062224; }
+      .shot { width: 100%; border-radius: 12px; border: 1px solid var(--line); box-shadow: 0 30px 80px #0009; }
+      section { padding: 40px 0; border-top: 1px solid var(--line); }
+      h2 { font-size: 30px; margin: 0 0 18px; }
+      .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+      .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px; }
+      .card h3 { margin: 0 0 6px; font-size: 18px; }
+      .card p { margin: 0; color: var(--muted); font-size: 15px; }
+      .two { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; align-items: center; }
+      ol li, ul li { margin: 6px 0; }
+      code { background: #1d272e; border-radius: 4px; padding: 1px 5px; font-size: 0.9em; }
+      footer { padding: 30px 0 50px; color: var(--muted); font-size: 14px; border-top: 1px solid var(--line); }
+      [data-lang] { display: none; }
+      html[lang='en'] [data-lang='en'], html[lang='pt'] [data-lang='pt'] { display: revert; }
+      @media (max-width: 860px) {
+        .hero, .two { grid-template-columns: 1fr; }
+        .grid { grid-template-columns: 1fr; }
+        h1 { font-size: 40px; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header>
+        <div class="lang">
+          <button data-set="en">English</button>
+          <button data-set="pt">Português</button>
+        </div>
+      </header>
+
+      <div class="hero">
+        <div>
+          <img class="icon" src="icon128.png" alt="" />
+          <h1>Wasm<span>Cheat Engine</span></h1>
+          <p class="tag" data-lang="en">A Cheat Engine for WebAssembly games, right inside Chrome. Scan memory, edit and freeze values, and find stable pointers. Even in games running inside Web Workers.</p>
+          <p class="tag" data-lang="pt">Um Cheat Engine para jogos WebAssembly, direto no Chrome. Busque valores na memória, edite, congele e ache ponteiros estáveis. Até em jogos que rodam dentro de Web Workers.</p>
+          <div class="btns">
+            <a class="btn primary" href="https://chromewebstore.google.com/detail/nolhagnbcmpipdlhpfhcbfdfefhjbnoc">
+              <span data-lang="en">Add to Chrome</span><span data-lang="pt">Adicionar ao Chrome</span>
+            </a>
+            <a class="btn" href="https://github.com/samuel-ifrs/wasm-cheatengine">GitHub</a>
+            <a class="btn" href="https://github.com/samuel-ifrs/wasm-cheatengine/releases/latest">
+              <span data-lang="en">Download (zip)</span><span data-lang="pt">Baixar (zip)</span>
+            </a>
+          </div>
+        </div>
+        <div>
+          <img class="shot" data-lang="en" src="screenshot-1.png" alt="Side panel scanning every type at once" />
+          <img class="shot" data-lang="pt" src="screenshot-1-pt.png" alt="Painel lateral buscando em todos os tipos" />
+        </div>
+      </div>
+
+      <section>
+        <h2 data-lang="en">Features</h2>
+        <h2 data-lang="pt">Funcionalidades</h2>
+        <div class="grid">
+          <div class="card">
+            <h3 data-lang="en">Every type at once</h3><h3 data-lang="pt">Todos os tipos de uma vez</h3>
+            <p data-lang="en">Int8 to UInt64, Float, Double and text (UTF-8 / UTF-16), or all of them in a single scan.</p>
+            <p data-lang="pt">Int8 a UInt64, Float, Double e texto (UTF-8 / UTF-16), ou todos numa busca só.</p>
+          </div>
+          <div class="card">
+            <h3 data-lang="en">Classic scan flow</h3><h3 data-lang="pt">Fluxo clássico de busca</h3>
+            <p data-lang="en">Exact, bigger, smaller, between or unknown initial value, then increased, decreased, changed, unchanged… with undo.</p>
+            <p data-lang="pt">Exato, maior, menor, entre ou valor desconhecido, depois aumentou, diminuiu, mudou, não mudou… com desfazer.</p>
+          </div>
+          <div class="card">
+            <h3 data-lang="en">Freeze with a timer</h3><h3 data-lang="pt">Freeze com timer</h3>
+            <p data-lang="en">Edit any value and keep it frozen, with a per-entry interval in ms or on every frame.</p>
+            <p data-lang="pt">Edite qualquer valor e mantenha congelado, com intervalo por linha em ms ou a cada frame.</p>
+          </div>
+          <div class="card">
+            <h3 data-lang="en">Pointer scan</h3><h3 data-lang="pt">Busca de ponteiros</h3>
+            <p data-lang="en">Like Cheat Engine's: pointer paths from the module's static region, plus rescan after restarting the game.</p>
+            <p data-lang="pt">Igual à do Cheat Engine: caminhos a partir da região estática do módulo, com rescan depois de reiniciar o jogo.</p>
+          </div>
+          <div class="card">
+            <h3 data-lang="en">Web Workers</h3><h3 data-lang="pt">Web Workers</h3>
+            <p data-lang="en">Injects itself into the game's workers automatically, where other extensions can't reach.</p>
+            <p data-lang="pt">Se injeta sozinha nos workers do jogo, onde outras extensões não alcançam.</p>
+          </div>
+          <div class="card">
+            <h3 data-lang="en">Private and open source</h3><h3 data-lang="pt">Privada e open source</h3>
+            <p data-lang="en">Runs locally, collects no data, no network requests. MIT licensed. 10 languages.</p>
+            <p data-lang="pt">Roda localmente, não coleta dados nem faz requisições. Licença MIT. 10 idiomas.</p>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <div class="two">
+          <div>
+            <h2 data-lang="en">Games in Web Workers</h2>
+            <h2 data-lang="pt">Jogos em Web Workers</h2>
+            <p data-lang="en">More and more web games run their whole engine inside a Web Worker. Browser extensions can't run content scripts there, and without <code>SharedArrayBuffer</code> the worker memory isn't visible to the page at all.</p>
+            <p data-lang="pt">Cada vez mais jogos web rodam o motor inteiro dentro de um Web Worker. Extensões não conseguem rodar content scripts lá, e sem <code>SharedArrayBuffer</code> a memória do worker nem aparece pra página.</p>
+            <p data-lang="en">Wasm Cheat Engine intercepts every <code>new Worker()</code>, loads its engine inside the worker before the game, and routes scans, writes and freezes to it. Freezes run on the game's own thread, and it works the same on any game, with nothing specific to it.</p>
+            <p data-lang="pt">A Wasm Cheat Engine intercepta todo <code>new Worker()</code>, carrega o engine dentro do worker antes do jogo e roteia busca, escrita e freeze pra ele. O freeze roda na mesma thread do jogo, e funciona igual em qualquer jogo, sem nada específico.</p>
+          </div>
+          <div>
+            <img class="shot" data-lang="en" src="screenshot-2.png" alt="Pointer scan" />
+            <img class="shot" data-lang="pt" src="screenshot-2-pt.png" alt="Busca de ponteiros" />
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h2 data-lang="en">How to use</h2>
+        <h2 data-lang="pt">Como usar</h2>
+        <ol data-lang="en">
+          <li>Open the game and click the extension icon. The side panel opens next to the page.</li>
+          <li>Scan for a value you see on screen, such as your gold.</li>
+          <li>Change it in the game and run the next scan with the new value until only a few results are left.</li>
+          <li>Double-click a result to add it to the table, then edit it or check ❄ to freeze it.</li>
+          <li>Click ⌖ to find a pointer path that still works after restarting the game.</li>
+        </ol>
+        <ol data-lang="pt">
+          <li>Abra o jogo e clique no ícone da extensão. O painel lateral abre ao lado da página.</li>
+          <li>Busque um valor que aparece na tela, como o teu ouro.</li>
+          <li>Mude o valor no jogo e faça a próxima busca com o valor novo até sobrar poucos resultados.</li>
+          <li>Dê duplo clique num resultado para mandar pra tabela, e edite ou marque ❄ para congelar.</li>
+          <li>Clique em ⌖ para achar um caminho de ponteiros que continua funcionando depois de reiniciar o jogo.</li>
+        </ol>
+        <p data-lang="en">Use it in single-player games or in your own projects. Changing memory in online games may break the game's terms of service.</p>
+        <p data-lang="pt">Use em jogos single-player ou nos teus próprios projetos. Alterar memória em jogos online pode violar os termos de uso do jogo.</p>
+      </section>
+
+      <section>
+        <h2 data-lang="en">Inspired by Cheat Engine</h2>
+        <h2 data-lang="pt">Inspirado no Cheat Engine</h2>
+        <p data-lang="en">The idea, the name and the whole workflow come from <a href="https://www.cheatengine.org/">Cheat Engine</a>, the classic open source memory scanner created by Eric Heijnen ("Dark Byte"). First scan and next scan, the address table with frozen values, and the pointer scan with rescan all follow the way Cheat Engine does things, adapted to the WebAssembly memory of a browser tab. Thank you to Dark Byte and to everyone who contributes to <a href="https://github.com/cheat-engine/cheat-engine">Cheat Engine</a>.</p>
+        <p data-lang="pt">A ideia, o nome e todo o fluxo de uso vêm do <a href="https://www.cheatengine.org/">Cheat Engine</a>, o clássico scanner de memória open source criado por Eric Heijnen ("Dark Byte"). Primeira busca e próximas buscas, a tabela de endereços com valores congelados e a busca de ponteiros com rescan seguem o jeito do Cheat Engine, adaptados pra memória WebAssembly de uma aba do navegador. Obrigado ao Dark Byte e a todo mundo que contribui com o <a href="https://github.com/cheat-engine/cheat-engine">Cheat Engine</a>.</p>
+        <p data-lang="en" style="color: var(--muted); font-size: 15px">Wasm Cheat Engine is an independent project, not affiliated with or endorsed by Cheat Engine. It shares no code with it.</p>
+        <p data-lang="pt" style="color: var(--muted); font-size: 15px">A Wasm Cheat Engine é um projeto independente, sem afiliação nem endosso do Cheat Engine, e não compartilha código com ele.</p>
+      </section>
+
+      <footer>
+        <span data-lang="en">Made by Samuel Andrade · Inspired by <a href="https://www.cheatengine.org/">Cheat Engine</a> · <a href="privacy.html">Privacy policy</a> · <a href="https://github.com/samuel-ifrs/wasm-cheatengine/issues">Support</a> · MIT license</span>
+        <span data-lang="pt">Feito por Samuel Andrade · Inspirado no <a href="https://www.cheatengine.org/">Cheat Engine</a> · <a href="privacy.html">Política de privacidade</a> · <a href="https://github.com/samuel-ifrs/wasm-cheatengine/issues">Suporte</a> · Licença MIT</span>
+      </footer>
+    </div>
+    <script>
+      const setLang = (l) => {
+        document.documentElement.lang = l;
+        document.querySelectorAll('.lang button').forEach((b) => b.classList.toggle('on', b.dataset.set === l));
+        try { localStorage.setItem('wasmce-lang', l); } catch {}
+      };
+      let saved = null;
+      try { saved = localStorage.getItem('wasmce-lang'); } catch {}
+      setLang(saved || (/^pt/i.test(navigator.language) ? 'pt' : 'en'));
+      document.querySelectorAll('.lang button').forEach((b) => b.addEventListener('click', () => setLang(b.dataset.set)));
+    </script>
+  </body>
+</html>

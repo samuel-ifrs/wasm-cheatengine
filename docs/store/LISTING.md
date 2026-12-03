@@ -11,9 +11,11 @@ Upload `dist/wasm-cheat-engine-<version>.zip` (`npm run build`). The name and th
 - **Category:** Developer Tools
 - **Language:** English (default). Add Portuguese (Brazil) with the PT description below.
 - **Store icon (128×128):** `docs/store/store-icon-128.png` (96×96 artwork with 16px transparent padding, as the store guidelines ask)
-- **Screenshots (1280×800):** `docs/store/screenshot-1.png`, `docs/store/screenshot-2.png`
+- **Screenshots (1280×800):** `docs/store/screenshot-1.png`, `docs/store/screenshot-2.png` (English) and `docs/store/screenshot-1-pt.png`, `docs/store/screenshot-2-pt.png` (Portuguese)
+- **Marquee (1400×560):** `docs/store/marquee-1400x560.png`
 - **Small promo tile (440×280):** `docs/store/promo-small-440x280.png`
-- **Homepage URL:** https://github.com/samuel-ifrs/wasm-cheatengine
+- **Official URL:** https://devsa.com.br (after verifying the domain in Google Search Console)
+- **Homepage URL:** https://devsa.com.br/wasm-cheat-engine/
 - **Support URL:** https://github.com/samuel-ifrs/wasm-cheatengine/issues
 
 ### Description (English)
@@ -41,6 +43,9 @@ More and more web games run their engine inside a Web Worker, where browser exte
 
 PRIVACY
 Everything happens locally in your browser. The extension collects no data, makes no network requests and loads no remote code. Open source (MIT): https://github.com/samuel-ifrs/wasm-cheatengine
+
+CREDITS
+Inspired by Cheat Engine (https://www.cheatengine.org/), the classic memory scanner by Eric Heijnen ("Dark Byte"). Wasm Cheat Engine is an independent project, not affiliated with or endorsed by Cheat Engine.
 
 Use it in single-player games or in your own projects. Changing memory in online games may break the game's terms of service.
 ```
@@ -70,6 +75,9 @@ Cada vez mais jogos web rodam o motor dentro de um Web Worker, onde extensões n
 
 PRIVACIDADE
 Tudo acontece localmente no navegador. A extensão não coleta dados, não faz requisições de rede e não carrega código remoto. Código aberto (MIT): https://github.com/samuel-ifrs/wasm-cheatengine
+
+CRÉDITOS
+Inspirado no Cheat Engine (https://www.cheatengine.org/), o clássico scanner de memória de Eric Heijnen ("Dark Byte"). A Wasm Cheat Engine é um projeto independente, sem afiliação nem endosso do Cheat Engine.
 
 Use em jogos single-player ou nos teus próprios projetos. Alterar memória em jogos online pode violar os termos de uso do jogo.
 ```
@@ -120,7 +128,7 @@ All code ships in the package. The script injected into the game's Web Workers i
 ### Privacy policy URL
 
 ```
-https://github.com/samuel-ifrs/wasm-cheatengine/blob/main/PRIVACY.md
+https://devsa.com.br/wasm-cheat-engine/privacy.html
 ```
 
 ## Distribution

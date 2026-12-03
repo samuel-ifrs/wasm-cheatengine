@@ -161,6 +161,10 @@ Manual test pages (`python3 -m http.server -d test 8000`):
 - `test/worker.html`: wasm inside a Web Worker (`?module` for a module worker)
 - `test/worker-csp.html`: same, with a CSP that forbids `blob:` workers (the game must keep working)
 
+### Privacy
+
+The extension collects no data, makes no network requests and loads no remote code. See [PRIVACY.md](PRIVACY.md).
+
 ### License
 
 [MIT](LICENSE): use, modify and redistribute it freely, including commercially, as long as you keep the copyright notice (credit to the author) in copies and derived works.
@@ -314,6 +318,10 @@ Páginas para teste manual (`python3 -m http.server -d test 8000`):
 - `test/index.html`: wasm na própria página
 - `test/worker.html`: wasm dentro de um Web Worker (`?module` para worker do tipo module)
 - `test/worker-csp.html`: o mesmo, com um CSP que proíbe workers `blob:` (o jogo tem que continuar funcionando)
+
+### Privacidade
+
+A extensão não coleta dados, não faz requisições de rede e não carrega código remoto. Veja o [PRIVACY.md](PRIVACY.md).
 
 ### Licença
 

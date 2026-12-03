@@ -537,7 +537,7 @@ L.de = {
 };
 
 L.fr = {
-  extDescription: 'Recherche, modifie et gèle des valeurs dans la mémoire WebAssembly des jeux web, y compris les jeux qui tournent dans des Web Workers.',
+  extDescription: 'Recherche, modifie et gèle des valeurs dans la mémoire WebAssembly des jeux web, y compris ceux qui tournent dans des Web Workers.',
   targetTitle: 'Mémoire WebAssembly cible',
   refreshTitle: 'Recharger la liste des mémoires',
   labelType: 'Type',

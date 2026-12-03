@@ -4,7 +4,7 @@
     "description": "Extension name"
   },
   "extDescription": {
-    "message": "Recherche, modifie et gèle des valeurs dans la mémoire WebAssembly des jeux web, y compris les jeux qui tournent dans des Web Workers."
+    "message": "Recherche, modifie et gèle des valeurs dans la mémoire WebAssembly des jeux web, y compris ceux qui tournent dans des Web Workers."
   },
   "targetTitle": {
     "message": "Mémoire WebAssembly cible"

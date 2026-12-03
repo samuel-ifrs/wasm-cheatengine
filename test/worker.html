@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <title>Wasm CE — jogo em Web Worker</title>
+    <style>
+      body { font: 15px system-ui, sans-serif; background: #111; color: #eee; padding: 24px; }
+      .stats { font-family: monospace; font-size: 18px; margin: 16px 0; }
+      button { font: inherit; margin-right: 6px; padding: 6px 12px; }
+      .muted { color: #888; font-size: 13px; }
+    </style>
+  </head>
+  <body>
+    <h1>Jogo rodando num Web Worker</h1>
+    <p class="muted">O wasm e a memória ficam só dentro do worker. Use <code>?module</code> para um worker do tipo module.</p>
+    <div class="stats">Ouro (i32 @ 0x100): <b id="gold">-</b> · HP (f32 @ 0x200): <b id="hp">-</b></div>
+    <button id="earn">+10 ouro</button>
+    <button id="hit">Levar dano</button>
+    <div id="ext" class="muted"></div>
+    <script>
+      const type = location.search.includes('module') ? 'module' : 'classic';
+      const worker = new Worker('worker-game.js', { type });
+      worker.onmessage = (e) => {
+        document.getElementById('gold').textContent = e.data.gold;
+        document.getElementById('hp').textContent = e.data.hp.toFixed(2);
+      };
+      document.getElementById('earn').onclick = () => worker.postMessage('earn');
+      document.getElementById('hit').onclick = () => worker.postMessage('hit');
+      document.getElementById('ext').textContent = `Worker ${type}.`;
+    </script>
+  </body>
+</html>

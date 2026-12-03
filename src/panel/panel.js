@@ -1,0 +1,877 @@
+'use strict';
+
+const $ = (s) => document.querySelector(s);
+
+const TYPES = [
+  ['i8', 'Int8'],
+  ['u8', 'UInt8'],
+  ['i16', 'Int16'],
+  ['u16', 'UInt16'],
+  ['i32', 'Int32'],
+  ['u32', 'UInt32'],
+  ['i64', 'Int64'],
+  ['u64', 'UInt64'],
+  ['f32', 'Float'],
+  ['f64', 'Double'],
+];
+const TYPE_SIZE = { i8: 1, u8: 1, i16: 2, u16: 2, i32: 4, u32: 4, i64: 8, u64: 8, f32: 4, f64: 8 };
+
+const FIRST_MODES = [
+  ['exact', 'Valor exato'],
+  ['bigger', 'Maior que'],
+  ['smaller', 'Menor que'],
+  ['between', 'Entre'],
+  ['unknown', 'Valor inicial desconhecido'],
+];
+const NEXT_MODES = [
+  ['exact', 'Valor exato'],
+  ['bigger', 'Maior que'],
+  ['smaller', 'Menor que'],
+  ['between', 'Entre'],
+  ['increased', 'Aumentou'],
+  ['decreased', 'Diminuiu'],
+  ['increasedBy', 'Aumentou em'],
+  ['decreasedBy', 'Diminuiu em'],
+  ['changed', 'Mudou'],
+  ['unchanged', 'Não mudou'],
+];
+const NEEDS_VALUE = new Set(['exact', 'bigger', 'smaller', 'between', 'increasedBy', 'decreasedBy']);
+
+const POLL_MS = 500;
+const RESULTS_LIMIT = 300;
+const HEX_BYTES = 256;
+
+const state = {
+  tabId: null,
+  windowId: null,
+  origin: null,
+  frames: [], // [{frameId, url}]
+  targets: [], // [{frameId, frameUrl, id, size, source, shared}]
+  target: null,
+  scan: null,
+  scanFrameId: null,
+  busy: false,
+  results: [],
+  selected: new Set(),
+  lastClicked: null,
+  cheats: [],
+  cheatRows: new Map(),
+  hexAddr: 0,
+  hexPrev: null,
+  polling: false,
+};
+
+// ---------------------------------------------------------------------------
+// Utilidades
+// ---------------------------------------------------------------------------
+const hex = (a) => '0x' + (a >>> 0).toString(16).toUpperCase().padStart(8, '0');
+
+function parseAddr(s) {
+  const clean = String(s).trim().replace(/^0x/i, '').replace(/[\s_]/g, '');
+  if (!/^[0-9a-f]+$/i.test(clean)) return NaN;
+  return parseInt(clean, 16);
+}
+
+function fmtSize(n) {
+  if (n >= 1 << 30) return (n / (1 << 30)).toFixed(2) + ' GB';
+  if (n >= 1 << 20) return (n / (1 << 20)).toFixed(1) + ' MB';
+  return (n / 1024).toFixed(0) + ' KB';
+}
+
+function el(tag, props = {}, children = []) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(props)) {
+    if (k === 'class') e.className = v;
+    else if (k === 'text') e.textContent = v;
+    else if (k === 'dataset') Object.assign(e.dataset, v);
+    else if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
+    else e[k] = v;
+  }
+  for (const c of [].concat(children)) if (c != null) e.append(c);
+  return e;
+}
+
+let msgTimer = null;
+function setMsg(text, kind = 'info') {
+  const m = $('#msg');
+  clearTimeout(msgTimer);
+  if (!text) {
+    m.hidden = true;
+    return;
+  }
+  m.textContent = text;
+  m.className = 'msg' + (kind === 'err' ? ' err' : '');
+  m.hidden = false;
+  if (kind !== 'sticky') msgTimer = setTimeout(() => (m.hidden = true), kind === 'err' ? 6000 : 3500);
+}
+
+function frameLabel(frameId, url) {
+  if (frameId === 0) return 'principal';
+  try {
+    return new URL(url).host || url;
+  } catch {
+    return url || `frame ${frameId}`;
+  }
+}
+
+function debounce(fn, ms) {
+  let t;
+  return (...a) => {
+    clearTimeout(t);
+    t = setTimeout(() => fn(...a), ms);
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Comunicação
+// ---------------------------------------------------------------------------
+async function send(frameId, cmd, args = {}) {
+  if (state.tabId == null) throw new Error('Nenhuma aba ativa');
+  const r = await chrome.tabs.sendMessage(state.tabId, { type: 'wasmce', cmd, args }, { frameId });
+  if (!r) throw new Error('A página não respondeu');
+  if (!r.ok) throw new Error(r.error);
+  return r.result;
+}
+
+function frameForUrl(url) {
+  const f = state.frames.find((x) => x.url === url);
+  if (f) return f.frameId;
+  return state.target ? state.target.frameId : 0;
+}
+
+// ---------------------------------------------------------------------------
+// Alvos (frames + memórias)
+// ---------------------------------------------------------------------------
+async function refreshTargets() {
+  const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+  const tabChanged = tab?.id !== state.tabId;
+  state.tabId = tab?.id ?? null;
+  if (state.tabId == null) return;
+
+  let frames = [];
+  try {
+    frames = (await chrome.webNavigation.getAllFrames({ tabId: state.tabId })) || [];
+  } catch {
+    frames = [];
+  }
+  state.frames = frames.map((f) => ({ frameId: f.frameId, url: f.url }));
+
+  const top = state.frames.find((f) => f.frameId === 0);
+  let origin = null;
+  try {
+    origin = top ? new URL(top.url).origin : null;
+  } catch {
+    /* ignore */
+  }
+
+  const lists = await Promise.all(
+    state.frames.map(async (f) => {
+      try {
+        const mems = await send(f.frameId, 'listMemories');
+        return mems.map((m) => ({ ...m, frameId: f.frameId, frameUrl: f.url }));
+      } catch {
+        return [];
+      }
+    }),
+  );
+  state.targets = lists.flat();
+
+  const prev = state.target;
+  state.target =
+    (prev && !tabChanged && state.targets.find((t) => t.frameId === prev.frameId && t.id === prev.id)) ||
+    [...state.targets].sort((a, b) => b.size - a.size)[0] ||
+    null;
+  renderTargets();
+
+  if (origin !== state.origin || tabChanged) {
+    state.origin = origin;
+    await loadCheats();
+  }
+  await syncStatus();
+  await syncFreezes();
+
+  if (!state.targets.length) {
+    setMsg(
+      'Nenhuma memória WebAssembly encontrada nesta aba. Se a página já estava aberta antes da extensão, recarregue-a.',
+      'sticky',
+    );
+  } else if (!$('#msg').classList.contains('err')) {
+    setMsg('');
+  }
+}
+const refreshTargetsSoon = debounce(() => refreshTargets().catch((e) => setMsg(e.message, 'err')), 400);
+
+function renderTargets() {
+  const sel = $('#target');
+  sel.replaceChildren();
+  if (!state.targets.length) {
+    sel.append(el('option', { text: '— nenhuma memória wasm —', value: '' }));
+    sel.disabled = true;
+    return;
+  }
+  sel.disabled = false;
+  for (const t of state.targets) {
+    const label = `#${t.id} · ${fmtSize(t.size)}${t.shared ? ' · shared' : ''} · ${frameLabel(t.frameId, t.frameUrl)} · ${t.source}`;
+    const opt = el('option', { text: label, value: `${t.frameId}|${t.id}` });
+    if (t === state.target) opt.selected = true;
+    sel.append(opt);
+  }
+}
+
+async function syncStatus() {
+  state.scan = null;
+  state.scanFrameId = null;
+  const frameIds = [...new Set(state.targets.map((t) => t.frameId))];
+  for (const frameId of frameIds) {
+    try {
+      const st = await send(frameId, 'status');
+      if (st.scan) {
+        state.scan = st.scan;
+        state.scanFrameId = frameId;
+        state.busy = st.busy;
+        break;
+      }
+    } catch {
+      /* ignore */
+    }
+  }
+  if (!state.scan) state.busy = false;
+  renderScanControls();
+  await pollResults();
+}
+
+// ---------------------------------------------------------------------------
+// Busca
+// ---------------------------------------------------------------------------
+function renderModes() {
+  const modeSel = $('#mode');
+  const current = modeSel.value;
+  const modes = state.scan ? NEXT_MODES : FIRST_MODES;
+  modeSel.replaceChildren(...modes.map(([v, l]) => el('option', { value: v, text: l })));
+  if (modes.some(([v]) => v === current)) modeSel.value = current;
+  renderValueInputs();
+}
+
+function renderValueInputs() {
+  const mode = $('#mode').value;
+  $('#value').hidden = !NEEDS_VALUE.has(mode);
+  $('#value2').hidden = mode !== 'between';
+  $('#value').placeholder = mode === 'between' ? 'De' : 'Valor';
+}
+
+function renderScanControls() {
+  const has = !!state.scan;
+  const busy = state.busy;
+  $('#firstScan').hidden = has;
+  $('#nextScan').hidden = !has;
+  $('#undoScan').hidden = !has;
+  $('#resetScan').hidden = !has;
+  $('#cancelScan').hidden = !busy;
+  $('#firstScan').disabled = busy || !state.target;
+  $('#nextScan').disabled = busy;
+  $('#undoScan').disabled = busy || !state.scan?.canUndo;
+  $('#resetScan').disabled = busy;
+  $('#type').disabled = has || busy;
+  $('#aligned').disabled = has || busy;
+  if (has) {
+    $('#type').value = state.scan.type;
+    $('#aligned').checked = state.scan.aligned;
+  }
+  const modeSel = $('#mode');
+  const wantNext = has;
+  const isNext = modeSel.dataset.phase === 'next';
+  if (wantNext !== isNext || !modeSel.options.length) {
+    modeSel.dataset.phase = wantNext ? 'next' : 'first';
+    renderModes();
+  }
+  renderScanInfo();
+  $('#progress').hidden = !busy;
+}
+
+function renderScanInfo() {
+  const info = $('#scanInfo');
+  if (!state.scan) {
+    info.textContent = '';
+    return;
+  }
+  const n = state.scan.count;
+  const shown = Math.min(n, RESULTS_LIMIT);
+  info.textContent = `Busca ${state.scan.scanNo} · ${n.toLocaleString('pt-BR')} encontrado(s)${n > shown ? ` (mostrando ${shown})` : ''}`;
+}
+
+function setProgress(ratio) {
+  $('#progress').hidden = false;
+  $('#progress > div').style.width = `${Math.round(ratio * 100)}%`;
+}
+
+async function doScan(first) {
+  const mode = $('#mode').value;
+  const args = { mode, value: $('#value').value, value2: $('#value2').value };
+  let frameId;
+  if (first) {
+    if (!state.target) return setMsg('Selecione uma memória', 'err');
+    frameId = state.target.frameId;
+    Object.assign(args, { memId: state.target.id, type: $('#type').value, aligned: $('#aligned').checked });
+  } else {
+    frameId = state.scanFrameId;
+  }
+
+  state.busy = true;
+  setProgress(0);
+  renderScanControls();
+  try {
+    const st = await send(frameId, first ? 'firstScan' : 'nextScan', args);
+    state.scan = st.scan;
+    state.scanFrameId = frameId;
+    state.selected.clear();
+    setMsg(`${st.scan.count.toLocaleString('pt-BR')} resultado(s) em ${st.elapsed} ms`);
+  } catch (e) {
+    setMsg(e.message, 'err');
+  } finally {
+    state.busy = false;
+    renderScanControls();
+    await pollResults();
+  }
+}
+
+async function scanCommand(cmd) {
+  if (state.scanFrameId == null) return;
+  try {
+    const st = await send(state.scanFrameId, cmd);
+    state.scan = st.scan;
+    if (!st.scan) state.scanFrameId = null;
+    state.selected.clear();
+  } catch (e) {
+    setMsg(e.message, 'err');
+  }
+  renderScanControls();
+  await pollResults();
+}
+
+async function pollResults() {
+  if (!state.scan || state.scanFrameId == null) {
+    state.results = [];
+    renderResults();
+    return;
+  }
+  if (state.busy) return;
+  try {
+    const r = await send(state.scanFrameId, 'getResults', { offset: 0, limit: RESULTS_LIMIT });
+    state.results = r.rows;
+    if (state.scan) state.scan.count = r.count;
+  } catch {
+    state.results = [];
+  }
+  renderResults();
+  renderScanInfo();
+}
+
+function renderResults() {
+  const tb = $('#results tbody');
+  const rows = state.results.map((r) =>
+    el(
+      'tr',
+      { class: state.selected.has(r.addr) ? 'sel' : '', dataset: { addr: r.addr } },
+      [
+        el('td', { text: hex(r.addr) }),
+        el('td', { text: r.value ?? '??', class: r.value !== r.prev ? 'changed' : '' }),
+        el('td', { text: r.prev ?? '' }),
+      ],
+    ),
+  );
+  tb.replaceChildren(...rows);
+  $('#addSelected').disabled = state.selected.size === 0;
+}
+
+function onResultClick(e) {
+  const tr = e.target.closest('tr');
+  if (!tr) return;
+  const addr = Number(tr.dataset.addr);
+  if (e.shiftKey && state.lastClicked != null) {
+    const addrs = state.results.map((r) => r.addr);
+    let a = addrs.indexOf(state.lastClicked);
+    let b = addrs.indexOf(addr);
+    if (a > b) [a, b] = [b, a];
+    if (!e.ctrlKey && !e.metaKey) state.selected.clear();
+    for (let i = a; i <= b; i++) state.selected.add(addrs[i]);
+  } else if (e.ctrlKey || e.metaKey) {
+    if (state.selected.has(addr)) state.selected.delete(addr);
+    else state.selected.add(addr);
+    state.lastClicked = addr;
+  } else {
+    state.selected = new Set([addr]);
+    state.lastClicked = addr;
+  }
+  renderResults();
+}
+
+function addResultsToTable(addrs) {
+  if (!state.scan) return;
+  const t = state.targets.find((x) => x.frameId === state.scanFrameId && x.id === state.scan.memId);
+  const frameUrl = t ? t.frameUrl : state.frames.find((f) => f.frameId === state.scanFrameId)?.url;
+  for (const addr of addrs) {
+    addCheat({ addr, type: state.scan.type, memId: state.scan.memId, frameUrl });
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Tabela de endereços
+// ---------------------------------------------------------------------------
+const storageKey = () => `table:${state.origin || 'unknown'}`;
+
+async function loadCheats() {
+  const data = await chrome.storage.local.get(storageKey());
+  const list = data[storageKey()] || [];
+  state.cheats = list.map((c) => ({ ...c, memId: String(c.memId).includes('.') ? String(c.memId) : `0.${c.memId}`, frozen: false, value: null }));
+  renderCheats();
+}
+
+const saveCheats = debounce(() => {
+  const list = state.cheats.map(({ id, desc, addr, type, memId, frameUrl, interval }) => ({
+    id,
+    desc,
+    addr,
+    type,
+    memId,
+    frameUrl,
+    interval,
+  }));
+  chrome.storage.local.set({ [storageKey()]: list });
+}, 300);
+
+function addCheat({ addr, type, memId, frameUrl, desc = '' }) {
+  state.cheats.push({
+    id: crypto.randomUUID(),
+    desc: desc || `Endereço ${state.cheats.length + 1}`,
+    addr,
+    type,
+    memId,
+    frameUrl,
+    interval: 100,
+    frozen: false,
+    value: null,
+  });
+  renderCheats();
+  saveCheats();
+}
+
+async function syncFreezes() {
+  const active = new Set();
+  const frameIds = [...new Set(state.targets.map((t) => t.frameId))];
+  await Promise.all(
+    frameIds.map(async (frameId) => {
+      try {
+        for (const f of await send(frameId, 'listFreezes')) active.add(f.key);
+      } catch {
+        /* ignore */
+      }
+    }),
+  );
+  for (const c of state.cheats) c.frozen = active.has(c.id);
+  renderCheats();
+}
+
+function renderCheats() {
+  const tb = $('#cheats tbody');
+  state.cheatRows.clear();
+  const rows = state.cheats.map((c) => {
+    const freeze = el('input', {
+      type: 'checkbox',
+      checked: c.frozen,
+      title: 'Congelar valor',
+      onchange: (e) => setFrozen(c, e.target.checked),
+    });
+    const desc = el('input', {
+      class: 'desc',
+      type: 'text',
+      value: c.desc,
+      spellcheck: false,
+      onchange: (e) => {
+        c.desc = e.target.value;
+        saveCheats();
+      },
+    });
+    const addr = el('span', { class: 'addr', text: hex(c.addr), title: 'Ver no visualizador de memória', onclick: () => openHex(c.addr) });
+    const type = el(
+      'select',
+      {
+        class: 'type',
+        onchange: async (e) => {
+          c.type = e.target.value;
+          saveCheats();
+          if (c.frozen) await setFrozen(c, true);
+        },
+      },
+      TYPES.map(([v, l]) => el('option', { value: v, text: l, selected: v === c.type })),
+    );
+    const val = el('input', {
+      class: 'val',
+      type: 'text',
+      value: c.value ?? '',
+      spellcheck: false,
+      onkeydown: (e) => {
+        if (e.key === 'Enter') e.target.blur();
+        if (e.key === 'Escape') {
+          e.target.value = c.value ?? '';
+          e.target.blur();
+        }
+      },
+      onchange: (e) => writeCheat(c, e.target.value),
+    });
+    const ms = el('input', {
+      class: 'ms',
+      type: 'text',
+      value: String(c.interval),
+      title: 'Intervalo do freeze em ms (0 = todo frame)',
+      onchange: async (e) => {
+        const n = Math.max(0, parseInt(e.target.value, 10) || 0);
+        c.interval = n;
+        e.target.value = String(n);
+        saveCheats();
+        if (c.frozen) await setFrozen(c, true);
+      },
+    });
+    const del = el('button', { text: '✕', title: 'Remover', onclick: () => removeCheat(c) });
+    const tr = el('tr', { class: c.frozen ? 'frozen' : '' }, [
+      el('td', {}, freeze),
+      el('td', {}, desc),
+      el('td', {}, addr),
+      el('td', {}, type),
+      el('td', {}, val),
+      el('td', {}, ms),
+      el('td', {}, del),
+    ]);
+    state.cheatRows.set(c.id, { tr, val, freeze });
+    return tr;
+  });
+  tb.replaceChildren(...rows);
+  $('#cheatsEmpty').hidden = state.cheats.length > 0;
+}
+
+async function setFrozen(c, on) {
+  const frameId = frameForUrl(c.frameUrl);
+  try {
+    if (on) {
+      const r = await send(frameId, 'freeze', {
+        key: c.id,
+        memId: c.memId,
+        addr: c.addr,
+        type: c.type,
+        interval: c.interval,
+      });
+      c.value = r.value;
+    } else {
+      await send(frameId, 'unfreeze', { key: c.id });
+    }
+    c.frozen = on;
+  } catch (e) {
+    c.frozen = false;
+    setMsg(e.message, 'err');
+  }
+  const row = state.cheatRows.get(c.id);
+  if (row) {
+    row.freeze.checked = c.frozen;
+    row.tr.classList.toggle('frozen', c.frozen);
+  }
+}
+
+async function writeCheat(c, value) {
+  const frameId = frameForUrl(c.frameUrl);
+  try {
+    if (c.frozen) {
+      const r = await send(frameId, 'freeze', {
+        key: c.id,
+        memId: c.memId,
+        addr: c.addr,
+        type: c.type,
+        value,
+        interval: c.interval,
+      });
+      c.value = r.value;
+    } else {
+      c.value = await send(frameId, 'write', { memId: c.memId, addr: c.addr, type: c.type, value });
+    }
+  } catch (e) {
+    setMsg(e.message, 'err');
+  }
+  const row = state.cheatRows.get(c.id);
+  if (row && document.activeElement !== row.val) row.val.value = c.value ?? '';
+}
+
+async function removeCheat(c) {
+  if (c.frozen) {
+    try {
+      await send(frameForUrl(c.frameUrl), 'unfreeze', { key: c.id });
+    } catch {
+      /* ignore */
+    }
+  }
+  state.cheats = state.cheats.filter((x) => x !== c);
+  renderCheats();
+  saveCheats();
+}
+
+async function pollCheats() {
+  if (!state.cheats.length) return;
+  const byFrame = new Map();
+  for (const c of state.cheats) {
+    const fid = frameForUrl(c.frameUrl);
+    if (!byFrame.has(fid)) byFrame.set(fid, []);
+    byFrame.get(fid).push(c);
+  }
+  await Promise.all(
+    [...byFrame].map(async ([frameId, list]) => {
+      let values;
+      try {
+        values = await send(frameId, 'readMany', {
+          items: list.map((c) => ({ memId: c.memId, addr: c.addr, type: c.type })),
+        });
+      } catch {
+        values = list.map(() => null);
+      }
+      list.forEach((c, i) => {
+        c.value = values[i];
+        const row = state.cheatRows.get(c.id);
+        if (row && document.activeElement !== row.val) row.val.value = c.value ?? '??';
+      });
+    }),
+  );
+}
+
+function exportTable() {
+  const data = {
+    format: 'wasm-cheat-engine',
+    version: 1,
+    origin: state.origin,
+    entries: state.cheats.map(({ desc, addr, type, memId, frameUrl, interval }) => ({
+      desc,
+      addr: hex(addr),
+      type,
+      memId,
+      frameUrl,
+      interval,
+    })),
+  };
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  let host = 'tabela';
+  try {
+    host = new URL(state.origin).host || host;
+  } catch {
+    /* ignore */
+  }
+  const a = el('a', { href: URL.createObjectURL(blob), download: `wasm-ce-${host}.json` });
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+
+async function importTable(file) {
+  try {
+    const data = JSON.parse(await file.text());
+    const entries = Array.isArray(data) ? data : data.entries;
+    if (!Array.isArray(entries)) throw new Error('Arquivo inválido');
+    let n = 0;
+    for (const e of entries) {
+      const addr = typeof e.addr === 'number' ? e.addr : parseAddr(e.addr);
+      if (!Number.isFinite(addr) || !TYPE_SIZE[e.type]) continue;
+      state.cheats.push({
+        id: crypto.randomUUID(),
+        desc: String(e.desc ?? ''),
+        addr,
+        type: e.type,
+        memId: String(e.memId ?? '0.0'),
+        frameUrl: e.frameUrl ?? state.target?.frameUrl,
+        interval: Math.max(0, parseInt(e.interval, 10) || 100),
+        frozen: false,
+        value: null,
+      });
+      n++;
+    }
+    renderCheats();
+    saveCheats();
+    setMsg(`${n} endereço(s) importado(s)`);
+  } catch (e) {
+    setMsg(`Falha ao importar: ${e.message}`, 'err');
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Visualizador de memória
+// ---------------------------------------------------------------------------
+function openHex(addr) {
+  state.hexAddr = Math.max(0, addr - (addr % 16));
+  $('#hexAddr').value = hex(state.hexAddr);
+  state.hexPrev = null;
+  $('#hexSection').open = true;
+  pollHex();
+  $('#hexSection').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+async function pollHex() {
+  if (!$('#hexSection').open || !state.target) return;
+  let r;
+  try {
+    r = await send(state.target.frameId, 'readBytes', { memId: state.target.id, addr: state.hexAddr, length: HEX_BYTES });
+  } catch (e) {
+    $('#hex').textContent = e.message;
+    return;
+  }
+  $('#hexSize').textContent = `tamanho ${fmtSize(r.size)}`;
+  const prev = state.hexPrev && state.hexPrev.addr === r.addr ? state.hexPrev.bytes : null;
+  const lines = [];
+  for (let off = 0; off < r.bytes.length; off += 16) {
+    const chunk = r.bytes.slice(off, off + 16);
+    const bytes = chunk.map((b, i) => {
+      const a = r.addr + off + i;
+      const cls = ['b'];
+      if (b === 0) cls.push('z');
+      if (prev && prev[off + i] !== b) cls.push('changed');
+      return el('span', {
+        class: cls.join(' '),
+        text: b.toString(16).toUpperCase().padStart(2, '0'),
+        title: hex(a),
+        dataset: { addr: a },
+      });
+    });
+    const spaced = [];
+    bytes.forEach((b, i) => {
+      if (i) spaced.push(i === 8 ? '  ' : ' ');
+      spaced.push(b);
+    });
+    const ascii = chunk.map((b) => (b >= 32 && b < 127 ? String.fromCharCode(b) : '.')).join('');
+    lines.push(
+      el('div', { class: 'line' }, [el('span', { class: 'a', text: hex(r.addr + off) }), el('span', {}, spaced), el('span', { class: 's', text: ascii })]),
+    );
+  }
+  $('#hex').replaceChildren(...lines);
+  state.hexPrev = { addr: r.addr, bytes: r.bytes };
+}
+
+// ---------------------------------------------------------------------------
+// Loop de atualização
+// ---------------------------------------------------------------------------
+async function poll() {
+  if (state.polling || document.hidden || state.tabId == null) return;
+  state.polling = true;
+  try {
+    await Promise.all([state.busy ? null : pollResults(), pollCheats(), pollHex()]);
+  } catch {
+    /* ignore */
+  } finally {
+    state.polling = false;
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Eventos
+// ---------------------------------------------------------------------------
+function bindUi() {
+  $('#manualType').replaceChildren(...TYPES.map(([v, l]) => el('option', { value: v, text: l, selected: v === 'i32' })));
+
+  $('#target').addEventListener('change', (e) => {
+    const [fid, id] = e.target.value.split('|');
+    const frameId = Number(fid);
+    state.target = state.targets.find((t) => t.frameId === frameId && t.id === id) || null;
+    state.hexPrev = null;
+    renderScanControls();
+  });
+  $('#refreshTargets').addEventListener('click', () => refreshTargets().catch((e) => setMsg(e.message, 'err')));
+  $('#mode').addEventListener('change', renderValueInputs);
+  $('#firstScan').addEventListener('click', () => doScan(true));
+  $('#nextScan').addEventListener('click', () => doScan(false));
+  $('#undoScan').addEventListener('click', () => scanCommand('undoScan'));
+  $('#resetScan').addEventListener('click', () => scanCommand('resetScan'));
+  $('#cancelScan').addEventListener('click', () => state.scanFrameId != null || state.target ? send(state.scanFrameId ?? state.target.frameId, 'cancel').catch(() => {}) : null);
+
+  for (const id of ['#value', '#value2']) {
+    $(id).addEventListener('keydown', (e) => {
+      if (e.key !== 'Enter' || state.busy) return;
+      doScan(!state.scan);
+    });
+  }
+
+  const tb = $('#results tbody');
+  tb.addEventListener('click', onResultClick);
+  tb.addEventListener('dblclick', (e) => {
+    const tr = e.target.closest('tr');
+    if (tr) addResultsToTable([Number(tr.dataset.addr)]);
+  });
+  $('#addSelected').addEventListener('click', () => {
+    addResultsToTable([...state.selected]);
+    state.selected.clear();
+    renderResults();
+  });
+
+  $('#manualAdd').addEventListener('click', () => {
+    const addr = parseAddr($('#manualAddr').value);
+    if (!Number.isFinite(addr)) return setMsg('Endereço inválido (use hex, ex.: 1A2B0)', 'err');
+    if (!state.target) return setMsg('Selecione uma memória', 'err');
+    addCheat({ addr, type: $('#manualType').value, memId: state.target.id, frameUrl: state.target.frameUrl });
+    $('#manualAddr').value = '';
+  });
+  $('#manualAddr').addEventListener('keydown', (e) => e.key === 'Enter' && $('#manualAdd').click());
+
+  $('#exportTable').addEventListener('click', exportTable);
+  $('#importTable').addEventListener('click', () => $('#importFile').click());
+  $('#importFile').addEventListener('change', (e) => {
+    const f = e.target.files[0];
+    if (f) importTable(f);
+    e.target.value = '';
+  });
+
+  $('#hexSection').addEventListener('toggle', () => {
+    state.hexPrev = null;
+    pollHex();
+  });
+  $('#hexAddr').addEventListener('change', (e) => {
+    const a = parseAddr(e.target.value);
+    if (Number.isFinite(a)) openHex(a);
+  });
+  $('#hexPrev').addEventListener('click', () => openHex(Math.max(0, state.hexAddr - HEX_BYTES)));
+  $('#hexNext').addEventListener('click', () => openHex(state.hexAddr + HEX_BYTES));
+  $('#hex').addEventListener('click', (e) => {
+    const b = e.target.closest('.b');
+    if (!b) return;
+    $('#manualAddr').value = hex(Number(b.dataset.addr));
+    $('#manualAddr').focus();
+  });
+}
+
+function bindChrome() {
+  chrome.runtime.onMessage.addListener((msg, sender) => {
+    if (!msg || msg.type !== 'wasmce-event' || sender.tab?.id !== state.tabId) return;
+    const ev = msg.event;
+    if (ev.type === 'progress' && state.busy) setProgress(ev.ratio);
+    else if (ev.type === 'memories') refreshTargetsSoon();
+  });
+
+  chrome.tabs.onActivated.addListener(({ windowId }) => {
+    if (windowId === state.windowId) refreshTargetsSoon();
+  });
+  chrome.windows.onFocusChanged.addListener((windowId) => {
+    if (windowId === state.windowId) refreshTargetsSoon();
+  });
+  chrome.webNavigation.onCommitted.addListener((d) => {
+    if (d.tabId !== state.tabId || d.frameId !== 0) return;
+    // Página recarregou: busca e freezes do engine foram perdidos.
+    state.scan = null;
+    state.scanFrameId = null;
+    state.busy = false;
+    for (const c of state.cheats) c.frozen = false;
+    renderScanControls();
+    renderCheats();
+  });
+  chrome.webNavigation.onCompleted.addListener((d) => {
+    if (d.tabId === state.tabId) refreshTargetsSoon();
+  });
+}
+
+async function init() {
+  bindUi();
+  bindChrome();
+  state.windowId = (await chrome.windows.getCurrent()).id;
+  renderScanControls();
+  await refreshTargets().catch((e) => setMsg(e.message, 'err'));
+  setInterval(poll, POLL_MS);
+}
+
+init();

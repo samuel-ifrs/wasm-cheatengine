@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1fa3a0"/>
+      <stop offset="1" stop-color="#0b5f63"/>
+    </linearGradient>
+    <mask id="c">
+      <g fill="#fff">
+        <circle cx="64" cy="64" r="51"/>
+        <rect x="47" y="-7" width="15" height="14" rx="2.5" transform="translate(64 64) rotate(60)"/><rect x="47" y="-7" width="15" height="14" rx="2.5" transform="translate(64 64) rotate(90)"/><rect x="47" y="-7" width="15" height="14" rx="2.5" transform="translate(64 64) rotate(120)"/><rect x="47" y="-7" width="15" height="14" rx="2.5" transform="translate(64 64) rotate(150)"/><rect x="47" y="-7" width="15" height="14" rx="2.5" transform="translate(64 64) rotate(180)"/><rect x="47" y="-7" width="15" height="14" rx="2.5" transform="translate(64 64) rotate(210)"/><rect x="47" y="-7" width="15" height="14" rx="2.5" transform="translate(64 64) rotate(240)"/><rect x="47" y="-7" width="15" height="14" rx="2.5" transform="translate(64 64) rotate(270)"/><rect x="47" y="-7" width="15" height="14" rx="2.5" transform="translate(64 64) rotate(300)"/>
+      </g>
+      <circle cx="64" cy="64" r="26" fill="#000"/>
+      <polygon points="64,64 132.9,6.1 132.9,121.9" fill="#000"/>
+    </mask>
+  </defs>
+  <rect width="128" height="128" fill="url(#g)" mask="url(#c)"/>
+  <g fill="url(#g)">
+    <circle cx="64" cy="64" r="11.5"/>
+    <polygon points="64,57.5 101,57.5 119,64 101,70.5 64,70.5"/>
+  </g>
+  <circle cx="64" cy="64" r="4.5" fill="#0a4548"/>
+</svg>

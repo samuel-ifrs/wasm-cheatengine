@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <title>Wasm Cheat Engine</title>
+    <link rel="stylesheet" href="panel.css" />
+  </head>
+  <body>
+    <header class="bar">
+      <select id="target" title="Memória WebAssembly alvo"></select>
+      <button id="refreshTargets" class="icon" title="Recarregar lista de memórias">⟳</button>
+    </header>
+    <div id="msg" class="msg" hidden></div>
+
+    <section class="card">
+      <div class="grid">
+        <label>Tipo
+          <select id="type">
+            <option value="i8">Int8 (byte)</option>
+            <option value="u8">UInt8 (byte)</option>
+            <option value="i16">Int16 (2 bytes)</option>
+            <option value="u16">UInt16 (2 bytes)</option>
+            <option value="i32" selected>Int32 (4 bytes)</option>
+            <option value="u32">UInt32 (4 bytes)</option>
+            <option value="i64">Int64 (8 bytes)</option>
+            <option value="u64">UInt64 (8 bytes)</option>
+            <option value="f32">Float (4 bytes)</option>
+            <option value="f64">Double (8 bytes)</option>
+          </select>
+        </label>
+        <label>Busca
+          <select id="mode"></select>
+        </label>
+      </div>
+      <div class="grid values">
+        <input id="value" type="text" placeholder="Valor" autocomplete="off" spellcheck="false" />
+        <input id="value2" type="text" placeholder="Até" autocomplete="off" spellcheck="false" hidden />
+      </div>
+      <div class="row">
+        <label class="check"><input id="aligned" type="checkbox" checked /> Alinhado</label>
+        <span class="spacer"></span>
+        <span id="scanInfo" class="muted"></span>
+      </div>
+      <div class="row buttons">
+        <button id="firstScan" class="primary">Primeira busca</button>
+        <button id="nextScan" class="primary" hidden>Próxima busca</button>
+        <button id="undoScan" hidden title="Desfazer última busca">Desfazer</button>
+        <button id="resetScan" hidden>Nova busca</button>
+        <button id="cancelScan" class="danger" hidden>Cancelar</button>
+      </div>
+      <div id="progress" class="progress" hidden><div></div></div>
+
+      <div class="table-wrap results">
+        <table id="results">
+          <thead>
+            <tr><th>Endereço</th><th>Valor</th><th>Anterior</th></tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div class="row">
+        <span class="muted small">Clique seleciona (Ctrl/Shift para vários), duplo clique adiciona.</span>
+        <span class="spacer"></span>
+        <button id="addSelected" disabled>Adicionar ↓</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="row">
+        <h2>Tabela de endereços</h2>
+        <span class="spacer"></span>
+        <button id="exportTable" class="small" title="Exportar tabela (JSON)">Exportar</button>
+        <button id="importTable" class="small" title="Importar tabela (JSON)">Importar</button>
+        <input id="importFile" type="file" accept="application/json,.json" hidden />
+      </div>
+      <div class="table-wrap cheats">
+        <table id="cheats">
+          <thead>
+            <tr>
+              <th title="Congelar">❄</th>
+              <th>Descrição</th>
+              <th>Endereço</th>
+              <th>Tipo</th>
+              <th>Valor</th>
+              <th title="Intervalo do freeze em ms (0 = todo frame)">ms</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div id="cheatsEmpty" class="muted small empty">Nenhum endereço. Adicione pelos resultados ou manualmente.</div>
+      <div class="row add">
+        <input id="manualAddr" type="text" placeholder="Endereço (hex)" spellcheck="false" />
+        <select id="manualType"></select>
+        <button id="manualAdd">Adicionar</button>
+      </div>
+    </section>
+
+    <details id="hexSection" class="card">
+      <summary>Visualizador de memória</summary>
+      <div class="row">
+        <button id="hexPrev" class="small">◀</button>
+        <input id="hexAddr" type="text" value="0" spellcheck="false" />
+        <button id="hexNext" class="small">▶</button>
+        <span class="spacer"></span>
+        <span id="hexSize" class="muted small"></span>
+      </div>
+      <div id="hex" class="hex"></div>
+    </details>
+
+    <script src="panel.js"></script>
+  </body>
+</html>

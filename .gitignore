@@ -1,0 +1,4 @@
+dist/
+key.pem
+*.pem
+node_modules/

@@ -10,10 +10,11 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSy
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { crc32, deflateRawSync } from 'node:zlib';
+import './i18n.mjs'; // gera _locales/ antes de empacotar
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const DIST = join(ROOT, 'dist');
-const INCLUDE = ['manifest.json', 'src', 'icons'];
+const INCLUDE = ['manifest.json', '_locales', 'src', 'icons'];
 const EXCLUDE = [/\.svg$/i, /(^|\/)\./];
 
 const manifest = JSON.parse(readFileSync(join(ROOT, 'manifest.json'), 'utf8'));

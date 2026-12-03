@@ -201,10 +201,16 @@ function wasmCEEngine(cfg) {
     }
   }
 
+  // Erros viajam como "código|param1|param2": o painel traduz (aqui não existe chrome.i18n).
+  function fail(code, ...params) {
+    throw new Error([code, ...params].join('|'));
+  }
+  const isCancel = (e) => !!e && e.message === 'cancelled';
+
   function getMemory(memId) {
     const entry = memories[memId];
     const mem = entry && entry.ref.deref();
-    if (!mem) throw new Error(`Memória #${memId} não existe mais`);
+    if (!mem) fail('memGone', memId);
     return mem;
   }
 
@@ -222,7 +228,17 @@ function wasmCEEngine(cfg) {
     u64: { size: 8, Arr: BigUint64Array, signed: false, big: true },
     f32: { size: 4, Arr: Float32Array, float: true },
     f64: { size: 8, Arr: Float64Array, float: true },
+    str8: { size: 1, str: true, enc: 'utf-8' },
+    str16: { size: 2, str: true, enc: 'utf-16le' },
   };
+
+  // Grupos de tipos buscados ao mesmo tempo. Na busca exata, inteiros comparam o
+  // padrão de bits (40000 em Int16 casa com -25536), então os sem sinal são redundantes.
+  const GROUPS = {
+    num: ['u8', 'i16', 'i32', 'i64', 'f32', 'f64'],
+    all: ['u8', 'i16', 'i32', 'i64', 'f32', 'f64', 'str8', 'str16'],
+  };
+  const STR_MODES = new Set(['exact', 'changed', 'unchanged']);
 
   // wasm é sempre little-endian.
   const DV_GET = {
@@ -252,7 +268,7 @@ function wasmCEEngine(cfg) {
 
   function getType(type) {
     const t = TYPES[type];
-    if (!t) throw new Error(`Tipo inválido: ${type}`);
+    if (!t) fail('badType', type);
     return t;
   }
 
@@ -262,10 +278,10 @@ function wasmCEEngine(cfg) {
   function parseValue(type, input) {
     const t = getType(type);
     const s = String(input ?? '').trim().replace(/[_\s]/g, '').replace(',', '.');
-    if (!s) throw new Error('Informe um valor');
+    if (!s) fail('emptyValue');
     if (t.float) {
       const v = Number(s);
-      if (Number.isNaN(v)) throw new Error(`Valor inválido: ${input}`);
+      if (Number.isNaN(v)) fail('badValue', input);
       const m = /\.(\d+)/.exec(s);
       const dec = m && !/e/i.test(s) ? m[1].length : 0;
       return { v, tol: 0.5 * 10 ** -dec };
@@ -276,7 +292,7 @@ function wasmCEEngine(cfg) {
       neg = body[0] === '-';
       body = body.slice(1);
     }
-    if (!/^(0x[0-9a-f]+|\d+)$/i.test(body)) throw new Error(`Valor inválido: ${input}`);
+    if (!/^(0x[0-9a-f]+|\d+)$/i.test(body)) fail('badValue', input);
     let b = BigInt(body);
     if (neg) b = -b;
     return { v: t.big ? b : Number(b), tol: 0 };
@@ -291,8 +307,55 @@ function wasmCEEngine(cfg) {
     return t.big ? r : Number(r);
   }
 
-  function toWritable(type, input) {
+  // Strings
+  const textEncoder = new TextEncoder();
+  const textDecoders = {};
+  function decodeStr(type, bytes) {
+    const d = textDecoders[type] || (textDecoders[type] = new TextDecoder(TYPES[type].enc));
+    return d.decode(bytes);
+  }
+  function encodeStr(type, s) {
+    s = String(s ?? '');
+    if (type === 'str8') return textEncoder.encode(s);
+    const out = new Uint8Array(s.length * 2);
+    for (let i = 0; i < s.length; i++) {
+      const c = s.charCodeAt(i);
+      out[i * 2] = c & 0xff;
+      out[i * 2 + 1] = c >>> 8;
+    }
+    return out;
+  }
+  const lowerB = (b) => (b >= 65 && b <= 90 ? b | 32 : b);
+  // Em UTF-16 só o byte baixo (offset par) é letra ASCII.
+  const foldAt = (type, k) => type === 'str8' || (k & 1) === 0;
+
+  function strPattern(type, text, ci) {
+    const pat = encodeStr(type, text);
+    if (!pat.length) fail('emptyValue');
+    if (ci) for (let k = 0; k < pat.length; k++) if (foldAt(type, k)) pat[k] = lowerB(pat[k]);
+    return pat;
+  }
+
+  function matchAt(m, i, pat, ci, type) {
+    if (i + pat.length > m.length) return false;
+    for (let k = 0; k < pat.length; k++) {
+      let b = m[i + k];
+      if (ci && foldAt(type, k)) b = lowerB(b);
+      if (b !== pat[k]) return false;
+    }
+    return true;
+  }
+
+  // Valor pronto para escrever: número/BigInt, ou bytes (strings, com tamanho fixo `len`).
+  function toWritable(type, input, len) {
     const t = getType(type);
+    if (t.str) {
+      const enc = encodeStr(type, input);
+      const n = len > 0 ? len : enc.length;
+      const out = new Uint8Array(n);
+      out.set(enc.subarray(0, n));
+      return out;
+    }
     const { v } = parseValue(type, input);
     return t.float ? v : wrapInt(type, v);
   }
@@ -300,20 +363,30 @@ function wasmCEEngine(cfg) {
   function fmt(type, v) {
     if (v === null || v === undefined) return null;
     if (typeof v === 'bigint') return v.toString();
+    if (v instanceof Uint8Array) return decodeStr(type, v);
     if (type === 'f32' && Number.isFinite(v)) return String(+v.toPrecision(7));
     return String(v);
   }
 
   // ---------------------------------------------------------------------------
-  // Predicados de busca
+  // Predicados de busca numérica
   // ---------------------------------------------------------------------------
   const NEEDS_PREV = new Set(['increased', 'decreased', 'changed', 'unchanged', 'increasedBy', 'decreasedBy']);
   const NEEDS_VALUE = new Set(['exact', 'bigger', 'smaller', 'between', 'increasedBy', 'decreasedBy']);
   const ALL_MODES = new Set([...NEEDS_PREV, ...NEEDS_VALUE, 'unknown']);
 
-  function buildPredicate(type, mode, value, value2) {
+  // Cabe em `size` bytes como inteiro com ou sem sinal?
+  function fitsInt(type, v) {
+    const bits = BigInt(TYPES[type].size * 8);
+    const b = BigInt(v);
+    return b >= -(1n << (bits - 1n)) && b < 1n << bits;
+  }
+
+  // strict: em buscas de vários tipos, valor que não cabe no tipo descarta o tipo
+  // (em vez de dar a volta no range, o que geraria ruído).
+  function buildPredicate(type, mode, value, value2, strict = false) {
     const t = getType(type);
-    if (!ALL_MODES.has(mode)) throw new Error(`Tipo de busca inválido: ${mode}`);
+    if (!ALL_MODES.has(mode)) fail('badMode', mode);
     const A = NEEDS_VALUE.has(mode) ? parseValue(type, value) : null;
     const B = mode === 'between' ? parseValue(type, value2) : null;
     const isNaNv = (x) => x !== x; // eslint-disable-line no-self-compare
@@ -323,10 +396,11 @@ function wasmCEEngine(cfg) {
         return () => true;
       case 'exact': {
         if (t.float) {
-          const x = A.v;
-          const tol = A.tol;
-          return (c) => Math.abs(c - x) <= tol;
+          const lo = A.v - A.tol;
+          const hi = A.v + A.tol;
+          return A.tol ? (c) => c >= lo && c < hi : (c) => c === A.v;
         }
+        if (strict && !fitsInt(type, A.v)) fail('badValue', value);
         const x = wrapInt(type, A.v);
         return (c) => c === x;
       }
@@ -360,7 +434,7 @@ function wasmCEEngine(cfg) {
         const x = A.v;
         if (t.float) {
           const tol = A.tol;
-          return (c, p) => Math.abs(c - p - x) <= tol;
+          return (c, p) => c - p - x >= -tol && c - p - x < tol;
         }
         return (c, p) => c - p === x;
       }
@@ -368,12 +442,12 @@ function wasmCEEngine(cfg) {
         const x = A.v;
         if (t.float) {
           const tol = A.tol;
-          return (c, p) => Math.abs(p - c - x) <= tol;
+          return (c, p) => p - c - x >= -tol && p - c - x < tol;
         }
         return (c, p) => p - c === x;
       }
       default:
-        throw new Error(`Tipo de busca inválido: ${mode}`);
+        return fail('badMode', mode);
     }
   }
 
@@ -436,21 +510,22 @@ function wasmCEEngine(cfg) {
     constructor(total) {
       this.total = Math.max(1, total);
       this.last = _now();
+      this.base = 0;
     }
 
     async step(done) {
       const now = _now();
       if (now - this.last < 30) return;
       this.last = now;
-      if (cancelRequested) throw new Error('Busca cancelada');
-      emit('progress', { ratio: Math.min(1, done / this.total) });
+      if (cancelRequested) fail('cancelled');
+      emit('progress', { ratio: Math.min(1, (this.base + done) / this.total) });
       await tick();
-      if (cancelRequested) throw new Error('Busca cancelada');
+      if (cancelRequested) fail('cancelled');
     }
   }
 
   async function runExclusive(fn) {
-    if (busy) throw new Error('Já existe uma busca em andamento');
+    if (busy) fail('busy');
     busy = true;
     cancelRequested = false;
     const t0 = _now();
@@ -503,29 +578,62 @@ function wasmCEEngine(cfg) {
     }
   }
 
-  // ---------------------------------------------------------------------------
-  // Estado da busca
-  // ---------------------------------------------------------------------------
-  // kind 'list': addrs (Uint32Array) + prev (TypedArray do tipo), count
-  // kind 'bits': bits (Uint32Array, 1 bit por posição) + snap (cópia da memória), count
-  let scan = null;
-
-  function scanInfo(s = scan) {
-    if (!s) return null;
-    return {
-      memId: s.memId,
-      type: s.type,
-      aligned: s.step === TYPES[s.type].size,
-      count: s.count,
-      scanNo: s.scanNo,
-      kind: s.kind,
-      lastMode: s.lastMode,
-      canUndo: !!s.previous,
-    };
+  function popcount(x) {
+    x -= (x >>> 1) & 0x55555555;
+    x = (x & 0x33333333) + ((x >>> 2) & 0x33333333);
+    return (((x + (x >>> 4)) & 0x0f0f0f0f) * 0x01010101) >>> 24;
   }
 
-  function status() {
-    return { scan: scanInfo(), busy };
+  // ---------------------------------------------------------------------------
+  // Sub-buscas: uma por tipo. Estados são imutáveis (cada busca gera novos), o que
+  // deixa o "desfazer" barato. Tipos de estado:
+  //   list: addrs (Uint32Array) + prev (TypedArray do tipo)
+  //   bits: bits (1 bit por posição) + snap (cópia da memória, compartilhada entre subs)
+  //   str:  addrs + prevBytes (len bytes por resultado)
+  // ---------------------------------------------------------------------------
+  function emptySub(type) {
+    const t = TYPES[type];
+    if (t.str) return { type, kind: 'str', len: 0, ci: false, addrs: new Uint32Array(0), prevBytes: new Uint8Array(0), count: 0 };
+    return { type, kind: 'list', step: t.size, positions: 0, addrs: new Uint32Array(0), prev: new t.Arr(0), count: 0 };
+  }
+
+  function firstWork(type, byteLength, aligned) {
+    const t = TYPES[type];
+    return t.str ? byteLength : positionsFor(byteLength, t, aligned ? t.size : 1);
+  }
+
+  async function numFirst(snap, type, aligned, mode, value, value2, ticker, strict) {
+    const t = TYPES[type];
+    const step = aligned ? t.size : 1;
+    const positions = positionsFor(snap.byteLength, t, step);
+    if (positions > 0xffffffff) fail('tooLarge');
+    const base = { type, step, positions };
+
+    if (mode === 'unknown') {
+      const bits = new Uint32Array(Math.ceil(positions / 32)).fill(0xffffffff);
+      const rem = positions & 31;
+      if (rem) bits[bits.length - 1] = 2 ** rem - 1;
+      return { ...base, kind: 'bits', bits, snap, count: positions };
+    }
+
+    const pred = buildPredicate(type, mode, value, value2, strict);
+    const read = makeIndexReader(snap, type, step);
+    const col = new Collector(positions);
+    for (let i = 0; i < positions; i++) {
+      if ((i & 0xffff) === 0 && i) await ticker.step(i);
+      if (pred(read(i))) col.add(i);
+    }
+
+    if (col.bits) return { ...base, kind: 'bits', bits: col.bits, snap, count: col.n };
+    const n = col.n;
+    const addrs = new Uint32Array(n);
+    const prev = new t.Arr(n);
+    for (let k = 0; k < n; k++) {
+      const i = col.list[k];
+      addrs[k] = i * step;
+      prev[k] = read(i);
+    }
+    return { ...base, kind: 'list', addrs, prev, count: n };
   }
 
   function listFromBits(bits, positions, read, step, type, expected) {
@@ -549,149 +657,249 @@ function wasmCEEngine(cfg) {
     return { addrs: n === expected ? addrs : addrs.slice(0, n), prev: n === expected ? prev : prev.slice(0, n), count: n };
   }
 
-  async function firstScan({ memId, type, mode, value, value2, aligned = true }) {
-    const t = getType(type);
-    if (NEEDS_PREV.has(mode)) throw new Error('Esse tipo de busca só vale para a próxima busca');
-    const pred = buildPredicate(type, mode, value, value2);
+  async function numNext(old, mode, value, value2, mem, cur, ticker, strict) {
+    const t = TYPES[old.type];
+    const pred = buildPredicate(old.type, mode, value, value2, strict);
+    const base = { type: old.type, step: old.step, positions: old.positions };
+
+    if (old.kind === 'list') {
+      const n = old.count;
+      const addrs = new Uint32Array(n);
+      const prev = new t.Arr(n);
+      let w = 0;
+      let buf = mem.buffer;
+      let read = makeAddrReader(buf, old.type);
+      let len = buf.byteLength;
+      for (let k = 0; k < n; k++) {
+        if ((k & 0xffff) === 0 && k) {
+          await ticker.step(k);
+          // A memória pode ter crescido (buffer antigo fica detached).
+          buf = mem.buffer;
+          read = makeAddrReader(buf, old.type);
+          len = buf.byteLength;
+        }
+        const a = old.addrs[k];
+        if (a + t.size > len) continue;
+        const c = read(a);
+        if (pred(c, old.prev[k])) {
+          addrs[w] = a;
+          prev[w] = c;
+          w++;
+        }
+      }
+      return { ...base, kind: 'list', addrs: addrs.slice(0, w), prev: prev.slice(0, w), count: w };
+    }
+
+    const rPrev = makeIndexReader(old.snap, old.type, old.step);
+    const rCur = makeIndexReader(cur, old.type, old.step);
+    const maxPos = Math.min(old.positions, positionsFor(cur.byteLength, t, old.step));
+    const bits = new Uint32Array(old.bits.length);
+    let count = 0;
+    for (let w = 0; w < old.bits.length; w++) {
+      if ((w & 0x3fff) === 0 && w) await ticker.step(w);
+      let word = old.bits[w];
+      if (!word) continue;
+      let out = 0;
+      const wb = w * 32;
+      while (word) {
+        const b = 31 - Math.clz32(word & -word);
+        word &= word - 1;
+        const i = wb + b;
+        if (i < maxPos && pred(rCur(i), rPrev(i))) {
+          out |= 1 << b;
+          count++;
+        }
+      }
+      bits[w] = out;
+    }
+    if (count <= LIST_MAX) return { ...base, kind: 'list', ...listFromBits(bits, maxPos, rCur, old.step, old.type, count) };
+    return { ...base, kind: 'bits', bits, snap: cur, count };
+  }
+
+  function strFinish(type, len, ci, addrsList, n, bytes) {
+    const addrs = addrsList.slice(0, n);
+    const prevBytes = new Uint8Array(n * len);
+    for (let k = 0; k < n; k++) prevBytes.set(bytes.subarray(addrs[k], addrs[k] + len), k * len);
+    return { type, kind: 'str', len, ci, addrs, prevBytes, count: n };
+  }
+
+  async function strFirst(snap, type, mode, value, ci, ticker) {
+    if (mode !== 'exact') fail('strMode');
+    const pat = strPattern(type, value, ci);
+    const m = new Uint8Array(snap);
+    const end = m.length - pat.length + 1;
+    const first = pat[0];
+    let addrs = new Uint32Array(256);
+    let n = 0;
+    let truncated = false;
+    for (let i = 0; i < end; i++) {
+      if ((i & 0xffff) === 0 && i) await ticker.step(i);
+      if ((ci ? lowerB(m[i]) : m[i]) !== first || !matchAt(m, i, pat, ci, type)) continue;
+      if (n === addrs.length) {
+        if (n >= LIST_MAX) {
+          truncated = true;
+          break;
+        }
+        const g = new Uint32Array(Math.min(n * 2, LIST_MAX));
+        g.set(addrs);
+        addrs = g;
+      }
+      addrs[n++] = i;
+    }
+    return { ...strFinish(type, pat.length, ci, addrs, n, m), truncated };
+  }
+
+  async function strNext(old, mode, value, mem, ticker) {
+    if (!STR_MODES.has(mode)) fail('strMode');
+    const live = new Uint8Array(mem.buffer);
+    const pat = mode === 'exact' ? strPattern(old.type, value, old.ci) : null;
+    const len = pat ? pat.length : old.len;
+    const keep = new Uint32Array(old.count);
+    let n = 0;
+    for (let k = 0; k < old.count; k++) {
+      if ((k & 0xffff) === 0 && k) await ticker.step(k);
+      const a = old.addrs[k];
+      if (a + len > live.length) continue;
+      let ok;
+      if (pat) {
+        ok = matchAt(live, a, pat, old.ci, old.type);
+      } else {
+        let same = true;
+        const p = k * old.len;
+        for (let j = 0; j < old.len; j++) {
+          if (live[a + j] !== old.prevBytes[p + j]) {
+            same = false;
+            break;
+          }
+        }
+        ok = mode === 'unchanged' ? same : !same;
+      }
+      if (ok) keep[n++] = a;
+    }
+    return strFinish(old.type, len, old.ci, keep, n, live);
+  }
+
+  // ---------------------------------------------------------------------------
+  // Busca (orquestra as sub-buscas)
+  // ---------------------------------------------------------------------------
+  let scan = null;
+
+  const typesFor = (type) => GROUPS[type] || [getType(type) && type];
+
+  function validateSingle(type, mode, value, value2, ci) {
+    if (TYPES[type].str) {
+      if (!STR_MODES.has(mode)) fail('strMode');
+      if (mode === 'exact') strPattern(type, value, ci);
+    } else {
+      buildPredicate(type, mode, value, value2);
+    }
+  }
+
+  function scanInfo(s = scan) {
+    if (!s) return null;
+    return {
+      memId: s.memId,
+      type: s.type,
+      multi: s.multi,
+      aligned: s.aligned,
+      caseInsensitive: s.ci,
+      kind: s.subs.length === 1 ? s.subs[0].kind : 'multi',
+      count: s.subs.reduce((n, x) => n + x.count, 0),
+      perType: s.multi ? Object.fromEntries(s.subs.map((x) => [x.type, x.count])) : null,
+      truncated: s.subs.some((x) => x.truncated),
+      scanNo: s.scanNo,
+      lastMode: s.lastMode,
+      canUndo: !!s.previous,
+    };
+  }
+
+  function status() {
+    return { scan: scanInfo(), busy };
+  }
+
+  async function firstScan({ memId, type, mode, value, value2, aligned = true, caseInsensitive = false }) {
+    const types = typesFor(type);
+    const multi = types.length > 1;
+    const ci = !!caseInsensitive;
+    if (NEEDS_PREV.has(mode)) fail('nextOnly');
+    if (!ALL_MODES.has(mode)) fail('badMode', mode);
+    if (!multi) validateSingle(type, mode, value, value2, ci);
     const mem = getMemory(memId);
 
     return runExclusive(async () => {
       scan = null;
-      const step = aligned ? t.size : 1;
+      // Um snapshot só, compartilhado por todas as sub-buscas.
       const snap = copyBuffer(mem.buffer);
-      const positions = positionsFor(snap.byteLength, t, step);
-      if (positions > 0xffffffff) throw new Error('Memória grande demais (memory64 não suportado)');
-      const base = { memId, type, step, positions, scanNo: 1, lastMode: mode, previous: null };
-
-      if (mode === 'unknown') {
-        const bits = new Uint32Array(Math.ceil(positions / 32)).fill(0xffffffff);
-        const rem = positions & 31;
-        if (rem) bits[bits.length - 1] = 2 ** rem - 1;
-        scan = { ...base, kind: 'bits', bits, snap, count: positions };
-        return status();
-      }
-
-      const read = makeIndexReader(snap, type, step);
-      const col = new Collector(positions);
-      const ticker = new Ticker(positions);
-      for (let i = 0; i < positions; i++) {
-        if ((i & 0xffff) === 0 && i) await ticker.step(i);
-        if (pred(read(i))) col.add(i);
-      }
-
-      if (col.bits) {
-        scan = { ...base, kind: 'bits', bits: col.bits, snap, count: col.n };
-      } else {
-        const n = col.n;
-        const addrs = new Uint32Array(n);
-        const prev = new t.Arr(n);
-        for (let k = 0; k < n; k++) {
-          const i = col.list[k];
-          addrs[k] = i * step;
-          prev[k] = read(i);
+      const works = types.map((ty) => firstWork(ty, snap.byteLength, aligned));
+      const ticker = new Ticker(works.reduce((a, b) => a + b, 0));
+      const subs = [];
+      for (let k = 0; k < types.length; k++) {
+        const ty = types[k];
+        ticker.base = works.slice(0, k).reduce((a, b) => a + b, 0);
+        try {
+          subs.push(
+            TYPES[ty].str
+              ? await strFirst(snap, ty, mode, value, ci, ticker)
+              : await numFirst(snap, ty, aligned, mode, value, value2, ticker, multi),
+          );
+        } catch (e) {
+          // Em "todos os tipos", valor inválido para um tipo só zera aquele tipo.
+          if (!multi || isCancel(e)) throw e;
+          subs.push(emptySub(ty));
         }
-        scan = { ...base, kind: 'list', addrs, prev, count: n };
       }
+      scan = { memId, type, multi, aligned, ci, subs, scanNo: 1, lastMode: mode, previous: null };
       return status();
     });
   }
 
   async function nextScan({ mode, value, value2 }) {
-    if (!scan) throw new Error('Nenhuma busca ativa');
-    if (mode === 'unknown') throw new Error('"Valor desconhecido" só vale para a primeira busca');
+    if (!scan) fail('noScan');
+    if (mode === 'unknown') fail('firstOnly');
+    if (!ALL_MODES.has(mode)) fail('badMode', mode);
     const old = scan;
-    const t = TYPES[old.type];
-    const pred = buildPredicate(old.type, mode, value, value2);
+    if (!old.multi) validateSingle(old.type, mode, value, value2, old.ci);
     const mem = getMemory(old.memId);
 
     return runExclusive(async () => {
-      let next;
-      if (old.kind === 'list') {
-        const n = old.count;
-        const addrs = new Uint32Array(n);
-        const prev = new t.Arr(n);
-        let w = 0;
-        let buf = mem.buffer;
-        let read = makeAddrReader(buf, old.type);
-        let len = buf.byteLength;
-        const ticker = new Ticker(n);
-        for (let k = 0; k < n; k++) {
-          if ((k & 0xffff) === 0 && k) {
-            await ticker.step(k);
-            // A memória pode ter crescido (buffer antigo fica detached).
-            buf = mem.buffer;
-            read = makeAddrReader(buf, old.type);
-            len = buf.byteLength;
-          }
-          const a = old.addrs[k];
-          if (a + t.size > len) continue;
-          const c = read(a);
-          if (pred(c, old.prev[k])) {
-            addrs[w] = a;
-            prev[w] = c;
-            w++;
-          }
+      const cur = old.subs.some((s) => s.kind === 'bits') ? copyBuffer(mem.buffer) : null;
+      const works = old.subs.map((s) => (s.kind === 'bits' ? s.bits.length : s.count));
+      const ticker = new Ticker(works.reduce((a, b) => a + b, 0));
+      const subs = [];
+      for (let k = 0; k < old.subs.length; k++) {
+        const s = old.subs[k];
+        ticker.base = works.slice(0, k).reduce((a, b) => a + b, 0);
+        if (s.count === 0) {
+          subs.push(s);
+          continue;
         }
-        next = { kind: 'list', addrs: addrs.slice(0, w), prev: prev.slice(0, w), count: w };
-      } else {
-        const cur = copyBuffer(mem.buffer);
-        const rPrev = makeIndexReader(old.snap, old.type, old.step);
-        const rCur = makeIndexReader(cur, old.type, old.step);
-        const maxPos = Math.min(old.positions, positionsFor(cur.byteLength, t, old.step));
-        const bits = new Uint32Array(old.bits.length);
-        const ticker = new Ticker(old.bits.length);
-        let count = 0;
-        for (let w = 0; w < old.bits.length; w++) {
-          if ((w & 0x3fff) === 0 && w) await ticker.step(w);
-          let word = old.bits[w];
-          if (!word) continue;
-          let out = 0;
-          const base = w * 32;
-          while (word) {
-            const b = 31 - Math.clz32(word & -word);
-            word &= word - 1;
-            const i = base + b;
-            if (i < maxPos && pred(rCur(i), rPrev(i))) {
-              out |= 1 << b;
-              count++;
-            }
-          }
-          bits[w] = out;
-        }
-        if (count <= LIST_MAX) {
-          next = { kind: 'list', ...listFromBits(bits, maxPos, rCur, old.step, old.type, count) };
-        } else {
-          next = { kind: 'bits', bits, snap: cur, count };
+        try {
+          subs.push(
+            s.kind === 'str'
+              ? await strNext(s, mode, value, mem, ticker)
+              : await numNext(s, mode, value, value2, mem, cur, ticker, old.multi),
+          );
+        } catch (e) {
+          if (!old.multi || isCancel(e)) throw e;
+          subs.push(emptySub(s.type));
         }
       }
-
-      // Desfazer só é guardado quando o estado anterior é barato (lista).
-      const previous = old.kind === 'list' ? { ...old, previous: null } : null;
-      scan = {
-        memId: old.memId,
-        type: old.type,
-        step: old.step,
-        positions: old.positions,
-        scanNo: old.scanNo + 1,
-        lastMode: mode,
-        previous,
-        ...next,
-      };
+      // Desfazer só quando o estado anterior é barato (sem bitset + snapshot).
+      const cheap = old.subs.every((s) => s.kind !== 'bits');
+      scan = { ...old, subs, scanNo: old.scanNo + 1, lastMode: mode, previous: cheap ? { ...old, previous: null } : null };
       return status();
     });
   }
 
   function undoScan() {
-    if (busy) throw new Error('Busca em andamento');
-    if (!scan || !scan.previous) throw new Error('Nada para desfazer');
+    if (busy) fail('busy');
+    if (!scan || !scan.previous) fail('noUndo');
     scan = scan.previous;
     return status();
   }
 
   function resetScan() {
-    if (busy) {
-      cancelRequested = true;
-    }
+    if (busy) cancelRequested = true;
     scan = null;
     return status();
   }
@@ -701,77 +909,115 @@ function wasmCEEngine(cfg) {
     return status();
   }
 
-  function getResults({ offset = 0, limit = 200 } = {}) {
-    if (!scan) return { count: 0, rows: [] };
-    const s = scan;
+  function subRows(s, skip, limit, buf, rows) {
     const t = TYPES[s.type];
-    const mem = getMemory(s.memId);
-    const buf = mem.buffer;
     const len = buf.byteLength;
-    const readCur = makeAddrReader(buf, s.type);
-    const rows = [];
-    limit = Math.max(0, Math.min(1000, limit | 0));
 
-    if (s.kind === 'list') {
-      const end = Math.min(s.count, offset + limit);
-      for (let k = offset; k < end; k++) {
+    if (s.kind === 'str') {
+      const live = new Uint8Array(buf);
+      const end = Math.min(s.count, skip + limit);
+      for (let k = skip; k < end; k++) {
         const a = s.addrs[k];
         rows.push({
           addr: a,
+          type: s.type,
+          len: s.len,
+          value: a + s.len <= len ? decodeStr(s.type, live.slice(a, a + s.len)) : null,
+          prev: decodeStr(s.type, s.prevBytes.subarray(k * s.len, (k + 1) * s.len)),
+        });
+      }
+      return;
+    }
+
+    const readCur = makeAddrReader(buf, s.type);
+    if (s.kind === 'list') {
+      const end = Math.min(s.count, skip + limit);
+      for (let k = skip; k < end; k++) {
+        const a = s.addrs[k];
+        rows.push({
+          addr: a,
+          type: s.type,
           value: a + t.size <= len ? fmt(s.type, readCur(a)) : null,
           prev: fmt(s.type, s.prev[k]),
         });
       }
-    } else {
-      const readPrev = makeIndexReader(s.snap, s.type, s.step);
-      let skip = offset;
-      for (let w = 0; w < s.bits.length && rows.length < limit; w++) {
-        let word = s.bits[w];
-        if (!word) continue;
-        const pc = popcount(word);
-        if (skip >= pc) {
-          skip -= pc;
+      return;
+    }
+
+    const readPrev = makeIndexReader(s.snap, s.type, s.step);
+    const target = rows.length + limit;
+    for (let w = 0; w < s.bits.length && rows.length < target; w++) {
+      let word = s.bits[w];
+      if (!word) continue;
+      const pc = popcount(word);
+      if (skip >= pc) {
+        skip -= pc;
+        continue;
+      }
+      while (word && rows.length < target) {
+        const b = 31 - Math.clz32(word & -word);
+        word &= word - 1;
+        if (skip > 0) {
+          skip--;
           continue;
         }
-        while (word && rows.length < limit) {
-          const b = 31 - Math.clz32(word & -word);
-          word &= word - 1;
-          if (skip > 0) {
-            skip--;
-            continue;
-          }
-          const i = w * 32 + b;
-          const a = i * s.step;
-          rows.push({
-            addr: a,
-            value: a + t.size <= len ? fmt(s.type, readCur(a)) : null,
-            prev: fmt(s.type, readPrev(i)),
-          });
-        }
+        const i = w * 32 + b;
+        const a = i * s.step;
+        rows.push({
+          addr: a,
+          type: s.type,
+          value: a + t.size <= len ? fmt(s.type, readCur(a)) : null,
+          prev: fmt(s.type, readPrev(i)),
+        });
       }
     }
-    return { count: s.count, rows };
   }
 
-  function popcount(x) {
-    x -= (x >>> 1) & 0x55555555;
-    x = (x & 0x33333333) + ((x >>> 2) & 0x33333333);
-    return (((x + (x >>> 4)) & 0x0f0f0f0f) * 0x01010101) >>> 24;
+  function getResults({ offset = 0, limit = 200 } = {}) {
+    if (!scan) return { count: 0, rows: [] };
+    const s = scan;
+    const buf = getMemory(s.memId).buffer;
+    limit = Math.max(0, Math.min(1000, limit | 0));
+    const rows = [];
+    let skip = Math.max(0, offset | 0);
+    for (const sub of s.subs) {
+      if (rows.length >= limit) break;
+      if (skip >= sub.count) {
+        skip -= sub.count;
+        continue;
+      }
+      subRows(sub, skip, limit - rows.length, buf, rows);
+      skip = 0;
+    }
+    return { count: scanInfo(s).count, rows };
   }
 
   // ---------------------------------------------------------------------------
   // Leitura / escrita / freeze
   // ---------------------------------------------------------------------------
-  function readRaw(mem, addr, type) {
-    const t = TYPES[type];
+  const sizeOf = (type, len) => (TYPES[type].str ? len | 0 : TYPES[type].size);
+
+  // Número/BigInt, ou cópia dos bytes para strings.
+  function readRaw(mem, addr, type, len) {
+    const n = sizeOf(type, len);
     const buf = mem.buffer;
-    if (!(addr >= 0) || addr + t.size > buf.byteLength) return null;
+    if (!(addr >= 0) || n <= 0 || addr + n > buf.byteLength) return null;
+    if (TYPES[type].str) return new Uint8Array(buf, addr, n).slice();
     return DV_GET[type](new DataView(buf), addr);
   }
 
-  function read({ memId, addr, type }) {
+  function writeRaw(mem, addr, type, raw) {
+    const buf = mem.buffer;
+    const n = TYPES[type].str ? raw.length : TYPES[type].size;
+    if (!(addr >= 0) || addr + n > buf.byteLength) return false;
+    if (TYPES[type].str) new Uint8Array(buf, addr, n).set(raw);
+    else DV_SET[type](new DataView(buf), addr, raw);
+    return true;
+  }
+
+  function read({ memId, addr, type, len }) {
     getType(type);
-    return fmt(type, readRaw(getMemory(memId), addr, type));
+    return fmt(type, readRaw(getMemory(memId), addr, type, len));
   }
 
   function readMany({ items = [] }) {
@@ -784,18 +1030,11 @@ function wasmCEEngine(cfg) {
     });
   }
 
-  function writeRaw(mem, addr, type, raw) {
-    const t = TYPES[type];
-    const buf = mem.buffer;
-    if (!(addr >= 0) || addr + t.size > buf.byteLength) return false;
-    DV_SET[type](new DataView(buf), addr, raw);
-    return true;
-  }
-
-  function write({ memId, addr, type, value }) {
-    const raw = toWritable(type, value);
-    if (!writeRaw(getMemory(memId), addr, type, raw)) throw new Error('Endereço fora da memória');
-    return fmt(type, readRaw(getMemory(memId), addr, type));
+  function write({ memId, addr, type, value, len }) {
+    const mem = getMemory(memId);
+    const raw = toWritable(type, value, len);
+    if (!writeRaw(mem, addr, type, raw)) fail('outOfRange');
+    return fmt(type, readRaw(mem, addr, type, TYPES[type].str ? raw.length : len));
   }
 
   function readBytes({ memId, addr, length = 256 }) {
@@ -814,12 +1053,13 @@ function wasmCEEngine(cfg) {
   }
 
   // interval > 0: setInterval(ms). interval <= 0: a cada frame (requestAnimationFrame).
-  function freeze({ key, memId, addr, type, value, interval = 100 }) {
-    if (!key) throw new Error('key obrigatória');
+  function freeze({ key, memId, addr, type, value, interval = 100, len }) {
+    if (!key) fail('noKey');
     getType(type);
     const mem = getMemory(memId);
-    const raw = value === undefined || value === null || value === '' ? readRaw(mem, addr, type) : toWritable(type, value);
-    if (raw === null) throw new Error('Endereço fora da memória');
+    const raw =
+      value === undefined || value === null || value === '' ? readRaw(mem, addr, type, len) : toWritable(type, value, len);
+    if (raw === null) fail('outOfRange');
 
     const old = freezes.get(key);
     if (old) stopFreeze(old);
@@ -908,7 +1148,7 @@ function wasmCEEngine(cfg) {
 
   async function localCall(cmd, args) {
     const h = Object.prototype.hasOwnProperty.call(handlers, cmd) ? handlers[cmd] : null;
-    if (!h) throw new Error(`Comando desconhecido: ${cmd}`);
+    if (!h) fail('unknownCmd', cmd);
     return h(args || {});
   }
 
@@ -1000,7 +1240,7 @@ function wasmCEEngine(cfg) {
     };
     const getCtx = (ctx) => {
       const c = contexts.get(ctx);
-      if (!c || !c.alive) throw new Error('Contexto (worker) não existe mais');
+      if (!c || !c.alive) fail('workerGone');
       return c;
     };
     const mapStatus = (st, ctx) => {
@@ -1036,7 +1276,7 @@ function wasmCEEngine(cfg) {
               ? null
               : setTimeout(() => {
                   pending.delete(id);
-                  reject(new Error('Worker não respondeu'));
+                  reject(new Error('workerTimeout'));
                 }, WORKER_TIMEOUT);
             pending.set(id, { resolve, reject, timer });
             try {
@@ -1251,7 +1491,7 @@ function wasmCEEngine(cfg) {
       let res;
       try {
         const h = Object.prototype.hasOwnProperty.call(router, msg.cmd) ? router[msg.cmd] : null;
-        if (!h) throw new Error(`Comando desconhecido: ${msg.cmd}`);
+        if (!h) fail('unknownCmd', msg.cmd);
         res = { id: msg.id, ok: true, result: await h(msg.args || {}) };
       } catch (err) {
         res = { id: msg.id, ok: false, error: String((err && err.message) || err) };

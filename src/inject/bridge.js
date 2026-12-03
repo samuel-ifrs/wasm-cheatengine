@@ -22,7 +22,7 @@
       ? null
       : setTimeout(() => {
           pending.delete(id);
-          sendResponse({ ok: false, error: 'O engine não respondeu. Recarregue a página.' });
+          sendResponse({ ok: false, error: 'engineTimeout' });
         }, TIMEOUT_MS);
     pending.set(id, { sendResponse, timer });
     window.dispatchEvent(new CustomEvent(EV_REQ, { detail: JSON.stringify({ id, cmd: msg.cmd, args: msg.args }) }));

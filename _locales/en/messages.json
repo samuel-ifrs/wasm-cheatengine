@@ -1,0 +1,419 @@
+{
+  "extName": {
+    "message": "Wasm Cheat Engine",
+    "description": "Extension name"
+  },
+  "extDescription": {
+    "message": "Scan, edit and freeze values in the WebAssembly memory of web games, including games running in Web Workers."
+  },
+  "targetTitle": {
+    "message": "Target WebAssembly memory"
+  },
+  "refreshTitle": {
+    "message": "Reload memory list"
+  },
+  "labelType": {
+    "message": "Type"
+  },
+  "labelScan": {
+    "message": "Scan"
+  },
+  "type_i8": {
+    "message": "Int8 (byte)"
+  },
+  "type_u8": {
+    "message": "UInt8 (byte)"
+  },
+  "type_i16": {
+    "message": "Int16 (2 bytes)"
+  },
+  "type_u16": {
+    "message": "UInt16 (2 bytes)"
+  },
+  "type_i32": {
+    "message": "Int32 (4 bytes)"
+  },
+  "type_u32": {
+    "message": "UInt32 (4 bytes)"
+  },
+  "type_i64": {
+    "message": "Int64 (8 bytes)"
+  },
+  "type_u64": {
+    "message": "UInt64 (8 bytes)"
+  },
+  "type_f32": {
+    "message": "Float (4 bytes)"
+  },
+  "type_f64": {
+    "message": "Double (8 bytes)"
+  },
+  "type_str8": {
+    "message": "String (UTF-8)"
+  },
+  "type_str16": {
+    "message": "String (UTF-16)"
+  },
+  "type_num": {
+    "message": "All numeric types"
+  },
+  "type_all": {
+    "message": "All types"
+  },
+  "groupNumeric": {
+    "message": "Numeric"
+  },
+  "groupText": {
+    "message": "Text"
+  },
+  "groupMulti": {
+    "message": "Multiple"
+  },
+  "phValue": {
+    "message": "Value"
+  },
+  "phFrom": {
+    "message": "From"
+  },
+  "phTo": {
+    "message": "To"
+  },
+  "phText": {
+    "message": "Text"
+  },
+  "aligned": {
+    "message": "Aligned"
+  },
+  "alignedTitle": {
+    "message": "Only look at addresses aligned to the type size (faster). Uncheck to scan byte by byte."
+  },
+  "caseInsensitive": {
+    "message": "Ignore case"
+  },
+  "firstScan": {
+    "message": "First scan"
+  },
+  "nextScan": {
+    "message": "Next scan"
+  },
+  "undo": {
+    "message": "Undo"
+  },
+  "undoTitle": {
+    "message": "Undo last scan"
+  },
+  "newScan": {
+    "message": "New scan"
+  },
+  "cancel": {
+    "message": "Cancel"
+  },
+  "colAddress": {
+    "message": "Address"
+  },
+  "colValue": {
+    "message": "Value"
+  },
+  "colPrevious": {
+    "message": "Previous"
+  },
+  "colType": {
+    "message": "Type"
+  },
+  "colDescription": {
+    "message": "Description"
+  },
+  "freezeTitle": {
+    "message": "Freeze value"
+  },
+  "msTitle": {
+    "message": "Freeze interval in ms (0 = every frame)"
+  },
+  "resultsHint": {
+    "message": "Click to select (Ctrl/Shift for multiple), double-click to add."
+  },
+  "addSelected": {
+    "message": "Add ↓"
+  },
+  "tableTitle": {
+    "message": "Address table"
+  },
+  "export": {
+    "message": "Export"
+  },
+  "exportTitle": {
+    "message": "Export table (JSON)"
+  },
+  "import": {
+    "message": "Import"
+  },
+  "importTitle": {
+    "message": "Import table (JSON)"
+  },
+  "tableEmpty": {
+    "message": "No addresses yet. Add them from the results or manually."
+  },
+  "phManualAddr": {
+    "message": "Address (hex)"
+  },
+  "add": {
+    "message": "Add"
+  },
+  "remove": {
+    "message": "Remove"
+  },
+  "memViewer": {
+    "message": "Memory viewer"
+  },
+  "viewInMemory": {
+    "message": "Show in the memory viewer"
+  },
+  "memSize": {
+    "message": "size $P1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "textLen": {
+    "message": "$P1$ bytes",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "mode_exact": {
+    "message": "Exact value"
+  },
+  "mode_bigger": {
+    "message": "Bigger than"
+  },
+  "mode_smaller": {
+    "message": "Smaller than"
+  },
+  "mode_between": {
+    "message": "Between"
+  },
+  "mode_unknown": {
+    "message": "Unknown initial value"
+  },
+  "mode_increased": {
+    "message": "Increased"
+  },
+  "mode_decreased": {
+    "message": "Decreased"
+  },
+  "mode_increasedBy": {
+    "message": "Increased by"
+  },
+  "mode_decreasedBy": {
+    "message": "Decreased by"
+  },
+  "mode_changed": {
+    "message": "Changed"
+  },
+  "mode_unchanged": {
+    "message": "Unchanged"
+  },
+  "frameMain": {
+    "message": "main"
+  },
+  "noMemoryOption": {
+    "message": "— no wasm memory —"
+  },
+  "noMemoryMsg": {
+    "message": "No WebAssembly memory found in this tab. If the page was already open before the extension was installed, reload it."
+  },
+  "noTab": {
+    "message": "No active tab"
+  },
+  "noResponse": {
+    "message": "The page did not respond"
+  },
+  "scanInfo": {
+    "message": "Scan $P1$ · $P2$ found",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "scanShowing": {
+    "message": "(showing $P1$)",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "scanTruncated": {
+    "message": "(text results capped)"
+  },
+  "scanDone": {
+    "message": "$P1$ result(s) in $P2$ ms",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "selectMemory": {
+    "message": "Select a memory"
+  },
+  "defaultDesc": {
+    "message": "Address $P1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "invalidAddr": {
+    "message": "Invalid address (use hex, e.g. 1A2B0)"
+  },
+  "imported": {
+    "message": "$P1$ address(es) imported",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "importFailed": {
+    "message": "Import failed: $P1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "invalidFile": {
+    "message": "Invalid file"
+  },
+  "err_memGone": {
+    "message": "Memory #$P1$ no longer exists",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "err_badType": {
+    "message": "Invalid type: $P1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "err_emptyValue": {
+    "message": "Enter a value"
+  },
+  "err_badValue": {
+    "message": "Invalid value: $P1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "err_badMode": {
+    "message": "Invalid scan type: $P1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "err_cancelled": {
+    "message": "Scan cancelled"
+  },
+  "err_busy": {
+    "message": "A scan is already running"
+  },
+  "err_tooLarge": {
+    "message": "Memory too large (memory64 is not supported)"
+  },
+  "err_nextOnly": {
+    "message": "This scan type is only available for the next scan"
+  },
+  "err_firstOnly": {
+    "message": "\"Unknown initial value\" is only available for the first scan"
+  },
+  "err_noScan": {
+    "message": "No active scan"
+  },
+  "err_noUndo": {
+    "message": "Nothing to undo"
+  },
+  "err_outOfRange": {
+    "message": "Address outside the memory"
+  },
+  "err_noKey": {
+    "message": "Missing freeze key"
+  },
+  "err_strMode": {
+    "message": "Text only supports exact value, changed and unchanged"
+  },
+  "err_unknownCmd": {
+    "message": "Unknown command: $P1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "err_workerGone": {
+    "message": "The worker no longer exists"
+  },
+  "err_workerTimeout": {
+    "message": "The worker did not respond"
+  },
+  "err_engineTimeout": {
+    "message": "The engine did not respond. Reload the page."
+  },
+  "short_i8": {
+    "message": "Int8"
+  },
+  "short_u8": {
+    "message": "UInt8"
+  },
+  "short_i16": {
+    "message": "Int16"
+  },
+  "short_u16": {
+    "message": "UInt16"
+  },
+  "short_i32": {
+    "message": "Int32"
+  },
+  "short_u32": {
+    "message": "UInt32"
+  },
+  "short_i64": {
+    "message": "Int64"
+  },
+  "short_u64": {
+    "message": "UInt64"
+  },
+  "short_f32": {
+    "message": "Float"
+  },
+  "short_f64": {
+    "message": "Double"
+  },
+  "short_str8": {
+    "message": "UTF-8"
+  },
+  "short_str16": {
+    "message": "UTF-16"
+  }
+}

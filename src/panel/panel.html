@@ -1,104 +1,103 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html>
   <head>
     <meta charset="utf-8" />
     <title>Wasm Cheat Engine</title>
     <link rel="stylesheet" href="panel.css" />
   </head>
   <body>
+    <!--
+      Textos traduzidos via chrome.i18n (_locales/*/messages.json):
+      data-i18n -> textContent, data-i18n-title -> title, data-i18n-placeholder -> placeholder
+    -->
     <header class="bar">
-      <select id="target" title="Memória WebAssembly alvo"></select>
-      <button id="refreshTargets" class="icon" title="Recarregar lista de memórias">⟳</button>
+      <select id="target" data-i18n-title="targetTitle"></select>
+      <button id="refreshTargets" class="icon" data-i18n-title="refreshTitle">⟳</button>
     </header>
     <div id="msg" class="msg" hidden></div>
 
     <section class="card">
       <div class="grid">
-        <label>Tipo
-          <select id="type">
-            <option value="i8">Int8 (byte)</option>
-            <option value="u8">UInt8 (byte)</option>
-            <option value="i16">Int16 (2 bytes)</option>
-            <option value="u16">UInt16 (2 bytes)</option>
-            <option value="i32" selected>Int32 (4 bytes)</option>
-            <option value="u32">UInt32 (4 bytes)</option>
-            <option value="i64">Int64 (8 bytes)</option>
-            <option value="u64">UInt64 (8 bytes)</option>
-            <option value="f32">Float (4 bytes)</option>
-            <option value="f64">Double (8 bytes)</option>
-          </select>
+        <label><span data-i18n="labelType"></span>
+          <select id="type"></select>
         </label>
-        <label>Busca
+        <label><span data-i18n="labelScan"></span>
           <select id="mode"></select>
         </label>
       </div>
       <div class="grid values">
-        <input id="value" type="text" placeholder="Valor" autocomplete="off" spellcheck="false" />
-        <input id="value2" type="text" placeholder="Até" autocomplete="off" spellcheck="false" hidden />
+        <input id="value" type="text" autocomplete="off" spellcheck="false" />
+        <input id="value2" type="text" data-i18n-placeholder="phTo" autocomplete="off" spellcheck="false" hidden />
       </div>
       <div class="row">
-        <label class="check"><input id="aligned" type="checkbox" checked /> Alinhado</label>
+        <label class="check" data-i18n-title="alignedTitle"><input id="aligned" type="checkbox" checked /> <span data-i18n="aligned"></span></label>
+        <label class="check" id="ciWrap" hidden><input id="caseInsensitive" type="checkbox" /> <span data-i18n="caseInsensitive"></span></label>
         <span class="spacer"></span>
         <span id="scanInfo" class="muted"></span>
       </div>
       <div class="row buttons">
-        <button id="firstScan" class="primary">Primeira busca</button>
-        <button id="nextScan" class="primary" hidden>Próxima busca</button>
-        <button id="undoScan" hidden title="Desfazer última busca">Desfazer</button>
-        <button id="resetScan" hidden>Nova busca</button>
-        <button id="cancelScan" class="danger" hidden>Cancelar</button>
+        <button id="firstScan" class="primary" data-i18n="firstScan"></button>
+        <button id="nextScan" class="primary" data-i18n="nextScan" hidden></button>
+        <button id="undoScan" data-i18n="undo" data-i18n-title="undoTitle" hidden></button>
+        <button id="resetScan" data-i18n="newScan" hidden></button>
+        <button id="cancelScan" class="danger" data-i18n="cancel" hidden></button>
       </div>
       <div id="progress" class="progress" hidden><div></div></div>
 
       <div class="table-wrap results">
         <table id="results">
           <thead>
-            <tr><th>Endereço</th><th>Valor</th><th>Anterior</th></tr>
+            <tr>
+              <th data-i18n="colAddress"></th>
+              <th data-i18n="colType"></th>
+              <th data-i18n="colValue"></th>
+              <th data-i18n="colPrevious"></th>
+            </tr>
           </thead>
           <tbody></tbody>
         </table>
       </div>
       <div class="row">
-        <span class="muted small">Clique seleciona (Ctrl/Shift para vários), duplo clique adiciona.</span>
+        <span class="muted small" data-i18n="resultsHint"></span>
         <span class="spacer"></span>
-        <button id="addSelected" disabled>Adicionar ↓</button>
+        <button id="addSelected" data-i18n="addSelected" disabled></button>
       </div>
     </section>
 
     <section class="card">
       <div class="row">
-        <h2>Tabela de endereços</h2>
+        <h2 data-i18n="tableTitle"></h2>
         <span class="spacer"></span>
-        <button id="exportTable" class="small" title="Exportar tabela (JSON)">Exportar</button>
-        <button id="importTable" class="small" title="Importar tabela (JSON)">Importar</button>
+        <button id="exportTable" class="small" data-i18n="export" data-i18n-title="exportTitle"></button>
+        <button id="importTable" class="small" data-i18n="import" data-i18n-title="importTitle"></button>
         <input id="importFile" type="file" accept="application/json,.json" hidden />
       </div>
       <div class="table-wrap cheats">
         <table id="cheats">
           <thead>
             <tr>
-              <th title="Congelar">❄</th>
-              <th>Descrição</th>
-              <th>Endereço</th>
-              <th>Tipo</th>
-              <th>Valor</th>
-              <th title="Intervalo do freeze em ms (0 = todo frame)">ms</th>
+              <th data-i18n-title="freezeTitle">❄</th>
+              <th data-i18n="colDescription"></th>
+              <th data-i18n="colAddress"></th>
+              <th data-i18n="colType"></th>
+              <th data-i18n="colValue"></th>
+              <th data-i18n-title="msTitle">ms</th>
               <th></th>
             </tr>
           </thead>
           <tbody></tbody>
         </table>
       </div>
-      <div id="cheatsEmpty" class="muted small empty">Nenhum endereço. Adicione pelos resultados ou manualmente.</div>
+      <div id="cheatsEmpty" class="muted small empty" data-i18n="tableEmpty"></div>
       <div class="row add">
-        <input id="manualAddr" type="text" placeholder="Endereço (hex)" spellcheck="false" />
+        <input id="manualAddr" type="text" data-i18n-placeholder="phManualAddr" spellcheck="false" />
         <select id="manualType"></select>
-        <button id="manualAdd">Adicionar</button>
+        <button id="manualAdd" data-i18n="add"></button>
       </div>
     </section>
 
     <details id="hexSection" class="card">
-      <summary>Visualizador de memória</summary>
+      <summary data-i18n="memViewer"></summary>
       <div class="row">
         <button id="hexPrev" class="small">◀</button>
         <input id="hexAddr" type="text" value="0" spellcheck="false" />

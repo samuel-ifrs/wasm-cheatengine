@@ -69,7 +69,7 @@ test('busca exata i32 + próxima busca (aumentou em)', async () => {
   st = await call('nextScan', { mode: 'increasedBy', value: '10' });
   assert.equal(st.scan.count, 1);
   const res = await call('getResults');
-  assert.deepEqual(res.rows, [{ addr: 800, value: '1244', prev: '1244' }]);
+  assert.deepEqual(res.rows, [{ addr: 800, type: 'i32', value: '1244', prev: '1244' }]);
   st = await call('undoScan');
   assert.equal(st.scan.count, 3);
 });
@@ -169,7 +169,7 @@ test('write, read, readBytes e freeze', async () => {
   i32[50] = 1;
   await new Promise((r) => setTimeout(r, 30));
   assert.equal(i32[50], 1);
-  await assert.rejects(call('write', { memId, addr: 65536, type: 'i32', value: '1' }), /fora da memória/);
+  await assert.rejects(call('write', { memId, addr: 65536, type: 'i32', value: '1' }), /outOfRange/);
 });
 
 test('cancelar busca', async () => {
@@ -181,8 +181,99 @@ test('cancelar busca', async () => {
   };
   globalThis.addEventListener('__wasmce_evt', onEvt);
   const p = call('firstScan', { memId, type: 'u8', mode: 'exact', value: '1', aligned: false });
-  await assert.rejects(p, /cancelada/);
+  await assert.rejects(p, /cancelled/);
   assert.equal((await call('status')).busy, false);
+});
+
+test('todos os tipos numéricos: acha o mesmo valor em tipos diferentes', async () => {
+  const { mem, memId } = await freshMemory();
+  const dv = new DataView(mem.buffer);
+  dv.setInt32(0x100, 777, true);
+  dv.setFloat32(0x200, 777.25, true);
+  dv.setFloat64(0x300, 777, true);
+  dv.setInt16(0x402, 777, true);
+  dv.setUint16(0x480, 40000, true);
+  let st = await call('firstScan', { memId, type: 'num', mode: 'exact', value: '777' });
+  assert.equal(st.scan.multi, true);
+  const res = await call('getResults');
+  const found = res.rows.map((r) => `${r.type}@${r.addr.toString(16)}`);
+  for (const f of ['i32@100', 'i16@100', 'f32@200', 'f64@300', 'i16@402']) assert.ok(found.includes(f), `${f} em ${found}`);
+  assert.ok(res.rows.every((r) => r.type));
+  assert.ok(!res.rows.some((r) => r.type === 'u8'), 'u8 não deve casar com 777 (fora do range)');
+  await call('firstScan', { memId, type: 'num', mode: 'exact', value: '40000' });
+  assert.ok((await call('getResults')).rows.some((r) => r.type === 'i16' && r.addr === 0x480));
+  // 1.5 é inválido para inteiros: só zera esses tipos, sem erro
+  st = await call('firstScan', { memId, type: 'num', mode: 'exact', value: '777.25' });
+  assert.ok((await call('getResults')).rows.some((r) => r.type === 'f32' && r.addr === 0x200));
+  dv.setFloat32(0x200, 780, true);
+  st = await call('nextScan', { mode: 'increased' });
+  assert.ok((await call('getResults')).rows.some((r) => r.type === 'f32' && r.addr === 0x200));
+  st = await call('undoScan');
+  assert.equal(st.scan.scanNo, 1);
+});
+
+test('todos os tipos numéricos com valor desconhecido compartilha o snapshot', async () => {
+  const { mem, memId } = await freshMemory(4);
+  let st = await call('firstScan', { memId, type: 'num', mode: 'unknown' });
+  assert.equal(st.scan.perType.u8, 4 * 65536);
+  new DataView(mem.buffer).setInt32(0x1000, 5, true);
+  st = await call('nextScan', { mode: 'increased' });
+  const rows = (await call('getResults')).rows;
+  assert.ok(rows.some((r) => r.type === 'i32' && r.addr === 0x1000));
+  assert.ok(rows.some((r) => r.type === 'u8' && r.addr === 0x1000));
+});
+
+test('string UTF-8 e UTF-16, ignorando maiúsculas', async () => {
+  const { mem, memId } = await freshMemory();
+  const u8 = new Uint8Array(mem.buffer);
+  u8.set(new TextEncoder().encode('Hello Player1'), 0x500);
+  const u16 = 'HELLO';
+  for (let i = 0; i < u16.length; i++) u8[0x800 + i * 2] = u16.charCodeAt(i);
+  let st = await call('firstScan', { memId, type: 'str8', mode: 'exact', value: 'Player1' });
+  assert.equal(st.scan.count, 1);
+  let rows = (await call('getResults')).rows;
+  assert.deepEqual(rows[0], { addr: 0x506, type: 'str8', len: 7, value: 'Player1', prev: 'Player1' });
+  u8.set(new TextEncoder().encode('Player2'), 0x506);
+  st = await call('nextScan', { mode: 'changed' });
+  assert.equal(st.scan.count, 1);
+  st = await call('nextScan', { mode: 'exact', value: 'player2' });
+  assert.equal(st.scan.count, 0); // case-sensitive
+
+  st = await call('firstScan', { memId, type: 'str16', mode: 'exact', value: 'hello', caseInsensitive: true });
+  assert.equal(st.scan.count, 1);
+  assert.equal((await call('getResults')).rows[0].addr, 0x800);
+  await assert.rejects(call('firstScan', { memId, type: 'str8', mode: 'bigger', value: 'a' }), /strMode/);
+});
+
+test('todos os tipos inclui strings', async () => {
+  const { mem, memId } = await freshMemory();
+  const u8 = new Uint8Array(mem.buffer);
+  u8.set(new TextEncoder().encode('gold=4242'), 0x600);
+  new DataView(mem.buffer).setInt32(0x700, 4242, true);
+  await call('firstScan', { memId, type: 'all', mode: 'exact', value: '4242' });
+  const rows = (await call('getResults')).rows;
+  assert.ok(rows.some((r) => r.type === 'str8' && r.addr === 0x605));
+  assert.ok(rows.some((r) => r.type === 'i32' && r.addr === 0x700));
+  // modo numérico em "todos os tipos": strings só ficam sem resultado
+  const st = await call('nextScan', { mode: 'unchanged' });
+  assert.ok(st.scan.perType.str8 >= 1);
+  const st2 = await call('nextScan', { mode: 'bigger', value: '1' });
+  assert.equal(st2.scan.perType.str8, 0);
+});
+
+test('write e freeze de string com tamanho fixo', async () => {
+  const { mem, memId } = await freshMemory();
+  const u8 = new Uint8Array(mem.buffer);
+  u8.set(new TextEncoder().encode('Knight'), 0x900);
+  assert.equal(await call('read', { memId, addr: 0x900, type: 'str8', len: 6 }), 'Knight');
+  assert.equal(await call('write', { memId, addr: 0x900, type: 'str8', len: 6, value: 'Mage' }), 'Mage\0\0');
+  assert.equal(await call('write', { memId, addr: 0x900, type: 'str8', len: 6, value: 'Barbarian' }), 'Barbar');
+  assert.equal(u8[0x906], 0);
+  await call('freeze', { key: 's', memId, addr: 0x900, type: 'str8', len: 6, value: 'Rogue' });
+  u8[0x900] = 88;
+  await new Promise((r) => setTimeout(r, 150));
+  assert.equal(await call('read', { memId, addr: 0x900, type: 'str8', len: 5 }), 'Rogue');
+  await call('unfreeze', { key: 's' });
 });
 
 let failed = 0;

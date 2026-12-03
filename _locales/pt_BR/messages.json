@@ -1,0 +1,419 @@
+{
+  "extName": {
+    "message": "Wasm Cheat Engine",
+    "description": "Extension name"
+  },
+  "extDescription": {
+    "message": "Busca, edita e congela valores na memória WebAssembly de jogos web, inclusive jogos que rodam em Web Workers."
+  },
+  "targetTitle": {
+    "message": "Memória WebAssembly alvo"
+  },
+  "refreshTitle": {
+    "message": "Recarregar lista de memórias"
+  },
+  "labelType": {
+    "message": "Tipo"
+  },
+  "labelScan": {
+    "message": "Busca"
+  },
+  "type_i8": {
+    "message": "Int8 (byte)"
+  },
+  "type_u8": {
+    "message": "UInt8 (byte)"
+  },
+  "type_i16": {
+    "message": "Int16 (2 bytes)"
+  },
+  "type_u16": {
+    "message": "UInt16 (2 bytes)"
+  },
+  "type_i32": {
+    "message": "Int32 (4 bytes)"
+  },
+  "type_u32": {
+    "message": "UInt32 (4 bytes)"
+  },
+  "type_i64": {
+    "message": "Int64 (8 bytes)"
+  },
+  "type_u64": {
+    "message": "UInt64 (8 bytes)"
+  },
+  "type_f32": {
+    "message": "Float (4 bytes)"
+  },
+  "type_f64": {
+    "message": "Double (8 bytes)"
+  },
+  "type_str8": {
+    "message": "String (UTF-8)"
+  },
+  "type_str16": {
+    "message": "String (UTF-16)"
+  },
+  "type_num": {
+    "message": "Todos os tipos numéricos"
+  },
+  "type_all": {
+    "message": "Todos os tipos"
+  },
+  "groupNumeric": {
+    "message": "Numéricos"
+  },
+  "groupText": {
+    "message": "Texto"
+  },
+  "groupMulti": {
+    "message": "Vários"
+  },
+  "phValue": {
+    "message": "Valor"
+  },
+  "phFrom": {
+    "message": "De"
+  },
+  "phTo": {
+    "message": "Até"
+  },
+  "phText": {
+    "message": "Texto"
+  },
+  "aligned": {
+    "message": "Alinhado"
+  },
+  "alignedTitle": {
+    "message": "Só olha endereços alinhados ao tamanho do tipo (mais rápido). Desmarque para varrer byte a byte."
+  },
+  "caseInsensitive": {
+    "message": "Ignorar maiúsculas"
+  },
+  "firstScan": {
+    "message": "Primeira busca"
+  },
+  "nextScan": {
+    "message": "Próxima busca"
+  },
+  "undo": {
+    "message": "Desfazer"
+  },
+  "undoTitle": {
+    "message": "Desfazer última busca"
+  },
+  "newScan": {
+    "message": "Nova busca"
+  },
+  "cancel": {
+    "message": "Cancelar"
+  },
+  "colAddress": {
+    "message": "Endereço"
+  },
+  "colValue": {
+    "message": "Valor"
+  },
+  "colPrevious": {
+    "message": "Anterior"
+  },
+  "colType": {
+    "message": "Tipo"
+  },
+  "colDescription": {
+    "message": "Descrição"
+  },
+  "freezeTitle": {
+    "message": "Congelar valor"
+  },
+  "msTitle": {
+    "message": "Intervalo do freeze em ms (0 = todo frame)"
+  },
+  "resultsHint": {
+    "message": "Clique seleciona (Ctrl/Shift para vários), duplo clique adiciona."
+  },
+  "addSelected": {
+    "message": "Adicionar ↓"
+  },
+  "tableTitle": {
+    "message": "Tabela de endereços"
+  },
+  "export": {
+    "message": "Exportar"
+  },
+  "exportTitle": {
+    "message": "Exportar tabela (JSON)"
+  },
+  "import": {
+    "message": "Importar"
+  },
+  "importTitle": {
+    "message": "Importar tabela (JSON)"
+  },
+  "tableEmpty": {
+    "message": "Nenhum endereço. Adicione pelos resultados ou manualmente."
+  },
+  "phManualAddr": {
+    "message": "Endereço (hex)"
+  },
+  "add": {
+    "message": "Adicionar"
+  },
+  "remove": {
+    "message": "Remover"
+  },
+  "memViewer": {
+    "message": "Visualizador de memória"
+  },
+  "viewInMemory": {
+    "message": "Ver no visualizador de memória"
+  },
+  "memSize": {
+    "message": "tamanho $P1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "textLen": {
+    "message": "$P1$ bytes",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "mode_exact": {
+    "message": "Valor exato"
+  },
+  "mode_bigger": {
+    "message": "Maior que"
+  },
+  "mode_smaller": {
+    "message": "Menor que"
+  },
+  "mode_between": {
+    "message": "Entre"
+  },
+  "mode_unknown": {
+    "message": "Valor inicial desconhecido"
+  },
+  "mode_increased": {
+    "message": "Aumentou"
+  },
+  "mode_decreased": {
+    "message": "Diminuiu"
+  },
+  "mode_increasedBy": {
+    "message": "Aumentou em"
+  },
+  "mode_decreasedBy": {
+    "message": "Diminuiu em"
+  },
+  "mode_changed": {
+    "message": "Mudou"
+  },
+  "mode_unchanged": {
+    "message": "Não mudou"
+  },
+  "frameMain": {
+    "message": "principal"
+  },
+  "noMemoryOption": {
+    "message": "— nenhuma memória wasm —"
+  },
+  "noMemoryMsg": {
+    "message": "Nenhuma memória WebAssembly encontrada nesta aba. Se a página já estava aberta antes da extensão, recarregue-a."
+  },
+  "noTab": {
+    "message": "Nenhuma aba ativa"
+  },
+  "noResponse": {
+    "message": "A página não respondeu"
+  },
+  "scanInfo": {
+    "message": "Busca $P1$ · $P2$ encontrado(s)",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "scanShowing": {
+    "message": "(mostrando $P1$)",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "scanTruncated": {
+    "message": "(resultados de texto limitados)"
+  },
+  "scanDone": {
+    "message": "$P1$ resultado(s) em $P2$ ms",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "selectMemory": {
+    "message": "Selecione uma memória"
+  },
+  "defaultDesc": {
+    "message": "Endereço $P1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "invalidAddr": {
+    "message": "Endereço inválido (use hex, ex.: 1A2B0)"
+  },
+  "imported": {
+    "message": "$P1$ endereço(s) importado(s)",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "importFailed": {
+    "message": "Falha ao importar: $P1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "invalidFile": {
+    "message": "Arquivo inválido"
+  },
+  "err_memGone": {
+    "message": "A memória #$P1$ não existe mais",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "err_badType": {
+    "message": "Tipo inválido: $P1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "err_emptyValue": {
+    "message": "Informe um valor"
+  },
+  "err_badValue": {
+    "message": "Valor inválido: $P1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "err_badMode": {
+    "message": "Tipo de busca inválido: $P1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "err_cancelled": {
+    "message": "Busca cancelada"
+  },
+  "err_busy": {
+    "message": "Já existe uma busca em andamento"
+  },
+  "err_tooLarge": {
+    "message": "Memória grande demais (memory64 não é suportado)"
+  },
+  "err_nextOnly": {
+    "message": "Esse tipo de busca só vale para a próxima busca"
+  },
+  "err_firstOnly": {
+    "message": "\"Valor inicial desconhecido\" só vale para a primeira busca"
+  },
+  "err_noScan": {
+    "message": "Nenhuma busca ativa"
+  },
+  "err_noUndo": {
+    "message": "Nada para desfazer"
+  },
+  "err_outOfRange": {
+    "message": "Endereço fora da memória"
+  },
+  "err_noKey": {
+    "message": "Chave do freeze ausente"
+  },
+  "err_strMode": {
+    "message": "Texto só aceita valor exato, mudou e não mudou"
+  },
+  "err_unknownCmd": {
+    "message": "Comando desconhecido: $P1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "err_workerGone": {
+    "message": "O worker não existe mais"
+  },
+  "err_workerTimeout": {
+    "message": "O worker não respondeu"
+  },
+  "err_engineTimeout": {
+    "message": "O engine não respondeu. Recarregue a página."
+  },
+  "short_i8": {
+    "message": "Int8"
+  },
+  "short_u8": {
+    "message": "UInt8"
+  },
+  "short_i16": {
+    "message": "Int16"
+  },
+  "short_u16": {
+    "message": "UInt16"
+  },
+  "short_i32": {
+    "message": "Int32"
+  },
+  "short_u32": {
+    "message": "UInt32"
+  },
+  "short_i64": {
+    "message": "Int64"
+  },
+  "short_u64": {
+    "message": "UInt64"
+  },
+  "short_f32": {
+    "message": "Float"
+  },
+  "short_f64": {
+    "message": "Double"
+  },
+  "short_str8": {
+    "message": "UTF-8"
+  },
+  "short_str16": {
+    "message": "UTF-16"
+  }
+}

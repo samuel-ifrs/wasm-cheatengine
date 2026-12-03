@@ -1,0 +1,419 @@
+{
+  "extName": {
+    "message": "Wasm Cheat Engine",
+    "description": "Extension name"
+  },
+  "extDescription": {
+    "message": "Web ゲームの WebAssembly メモリ内の値を検索・編集・固定します。Web Worker で動くゲームにも対応。"
+  },
+  "targetTitle": {
+    "message": "対象の WebAssembly メモリ"
+  },
+  "refreshTitle": {
+    "message": "メモリ一覧を再読み込み"
+  },
+  "labelType": {
+    "message": "型"
+  },
+  "labelScan": {
+    "message": "検索"
+  },
+  "type_i8": {
+    "message": "Int8 (1 バイト)"
+  },
+  "type_u8": {
+    "message": "UInt8 (1 バイト)"
+  },
+  "type_i16": {
+    "message": "Int16 (2 バイト)"
+  },
+  "type_u16": {
+    "message": "UInt16 (2 バイト)"
+  },
+  "type_i32": {
+    "message": "Int32 (4 バイト)"
+  },
+  "type_u32": {
+    "message": "UInt32 (4 バイト)"
+  },
+  "type_i64": {
+    "message": "Int64 (8 バイト)"
+  },
+  "type_u64": {
+    "message": "UInt64 (8 バイト)"
+  },
+  "type_f32": {
+    "message": "Float (4 バイト)"
+  },
+  "type_f64": {
+    "message": "Double (8 バイト)"
+  },
+  "type_str8": {
+    "message": "文字列 (UTF-8)"
+  },
+  "type_str16": {
+    "message": "文字列 (UTF-16)"
+  },
+  "type_num": {
+    "message": "すべての数値型"
+  },
+  "type_all": {
+    "message": "すべての型"
+  },
+  "groupNumeric": {
+    "message": "数値"
+  },
+  "groupText": {
+    "message": "テキスト"
+  },
+  "groupMulti": {
+    "message": "複数"
+  },
+  "phValue": {
+    "message": "値"
+  },
+  "phFrom": {
+    "message": "最小"
+  },
+  "phTo": {
+    "message": "最大"
+  },
+  "phText": {
+    "message": "テキスト"
+  },
+  "aligned": {
+    "message": "アライン"
+  },
+  "alignedTitle": {
+    "message": "型のサイズにアラインされたアドレスのみを検索します（高速）。オフにすると 1 バイトずつ検索します。"
+  },
+  "caseInsensitive": {
+    "message": "大文字と小文字を区別しない"
+  },
+  "firstScan": {
+    "message": "初回検索"
+  },
+  "nextScan": {
+    "message": "次の検索"
+  },
+  "undo": {
+    "message": "元に戻す"
+  },
+  "undoTitle": {
+    "message": "直前の検索を元に戻す"
+  },
+  "newScan": {
+    "message": "新規検索"
+  },
+  "cancel": {
+    "message": "中止"
+  },
+  "colAddress": {
+    "message": "アドレス"
+  },
+  "colValue": {
+    "message": "値"
+  },
+  "colPrevious": {
+    "message": "前回"
+  },
+  "colType": {
+    "message": "型"
+  },
+  "colDescription": {
+    "message": "説明"
+  },
+  "freezeTitle": {
+    "message": "値を固定"
+  },
+  "msTitle": {
+    "message": "固定の間隔（ミリ秒、0 = 毎フレーム）"
+  },
+  "resultsHint": {
+    "message": "クリックで選択（Ctrl/Shift で複数）、ダブルクリックで追加。"
+  },
+  "addSelected": {
+    "message": "追加 ↓"
+  },
+  "tableTitle": {
+    "message": "アドレス表"
+  },
+  "export": {
+    "message": "エクスポート"
+  },
+  "exportTitle": {
+    "message": "表をエクスポート（JSON）"
+  },
+  "import": {
+    "message": "インポート"
+  },
+  "importTitle": {
+    "message": "表をインポート（JSON）"
+  },
+  "tableEmpty": {
+    "message": "アドレスはまだありません。検索結果から、または手動で追加してください。"
+  },
+  "phManualAddr": {
+    "message": "アドレス（16 進数）"
+  },
+  "add": {
+    "message": "追加"
+  },
+  "remove": {
+    "message": "削除"
+  },
+  "memViewer": {
+    "message": "メモリビューア"
+  },
+  "viewInMemory": {
+    "message": "メモリビューアで表示"
+  },
+  "memSize": {
+    "message": "サイズ $P1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "textLen": {
+    "message": "$P1$ バイト",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "mode_exact": {
+    "message": "完全一致"
+  },
+  "mode_bigger": {
+    "message": "より大きい"
+  },
+  "mode_smaller": {
+    "message": "より小さい"
+  },
+  "mode_between": {
+    "message": "範囲内"
+  },
+  "mode_unknown": {
+    "message": "初期値不明"
+  },
+  "mode_increased": {
+    "message": "増加した"
+  },
+  "mode_decreased": {
+    "message": "減少した"
+  },
+  "mode_increasedBy": {
+    "message": "指定値だけ増加"
+  },
+  "mode_decreasedBy": {
+    "message": "指定値だけ減少"
+  },
+  "mode_changed": {
+    "message": "変化した"
+  },
+  "mode_unchanged": {
+    "message": "変化していない"
+  },
+  "frameMain": {
+    "message": "メイン"
+  },
+  "noMemoryOption": {
+    "message": "— wasm メモリなし —"
+  },
+  "noMemoryMsg": {
+    "message": "このタブで WebAssembly メモリが見つかりません。拡張機能をインストールする前からページを開いていた場合は、再読み込みしてください。"
+  },
+  "noTab": {
+    "message": "アクティブなタブがありません"
+  },
+  "noResponse": {
+    "message": "ページが応答しません"
+  },
+  "scanInfo": {
+    "message": "検索 $P1$ · $P2$ 件",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "scanShowing": {
+    "message": "（$P1$ 件を表示）",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "scanTruncated": {
+    "message": "（テキストの結果は上限で打ち切り）"
+  },
+  "scanDone": {
+    "message": "$P1$ 件（$P2$ ミリ秒）",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "selectMemory": {
+    "message": "メモリを選択してください"
+  },
+  "defaultDesc": {
+    "message": "アドレス $P1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "invalidAddr": {
+    "message": "無効なアドレスです（16 進数で入力、例: 1A2B0）"
+  },
+  "imported": {
+    "message": "$P1$ 件のアドレスをインポートしました",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "importFailed": {
+    "message": "インポートに失敗しました: $P1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "invalidFile": {
+    "message": "無効なファイルです"
+  },
+  "err_memGone": {
+    "message": "メモリ #$P1$ はもう存在しません",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "err_badType": {
+    "message": "無効な型: $P1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "err_emptyValue": {
+    "message": "値を入力してください"
+  },
+  "err_badValue": {
+    "message": "無効な値: $P1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "err_badMode": {
+    "message": "無効な検索方法: $P1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "err_cancelled": {
+    "message": "検索を中止しました"
+  },
+  "err_busy": {
+    "message": "すでに検索を実行中です"
+  },
+  "err_tooLarge": {
+    "message": "メモリが大きすぎます（memory64 には未対応）"
+  },
+  "err_nextOnly": {
+    "message": "この検索方法は次の検索でのみ使用できます"
+  },
+  "err_firstOnly": {
+    "message": "「初期値不明」は初回検索でのみ使用できます"
+  },
+  "err_noScan": {
+    "message": "実行中の検索はありません"
+  },
+  "err_noUndo": {
+    "message": "元に戻す操作はありません"
+  },
+  "err_outOfRange": {
+    "message": "アドレスがメモリの範囲外です"
+  },
+  "err_noKey": {
+    "message": "固定用のキーがありません"
+  },
+  "err_strMode": {
+    "message": "テキストで使えるのは「完全一致」「変化した」「変化していない」のみです"
+  },
+  "err_unknownCmd": {
+    "message": "不明なコマンド: $P1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "err_workerGone": {
+    "message": "Worker はもう存在しません"
+  },
+  "err_workerTimeout": {
+    "message": "Worker が応答しません"
+  },
+  "err_engineTimeout": {
+    "message": "エンジンが応答しません。ページを再読み込みしてください。"
+  },
+  "short_i8": {
+    "message": "Int8"
+  },
+  "short_u8": {
+    "message": "UInt8"
+  },
+  "short_i16": {
+    "message": "Int16"
+  },
+  "short_u16": {
+    "message": "UInt16"
+  },
+  "short_i32": {
+    "message": "Int32"
+  },
+  "short_u32": {
+    "message": "UInt32"
+  },
+  "short_i64": {
+    "message": "Int64"
+  },
+  "short_u64": {
+    "message": "UInt64"
+  },
+  "short_f32": {
+    "message": "Float"
+  },
+  "short_f64": {
+    "message": "Double"
+  },
+  "short_str8": {
+    "message": "UTF-8"
+  },
+  "short_str16": {
+    "message": "UTF-16"
+  }
+}

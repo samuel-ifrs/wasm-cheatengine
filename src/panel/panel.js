@@ -2,39 +2,39 @@
 
 const $ = (s) => document.querySelector(s);
 
-const TYPES = [
-  ['i8', 'Int8'],
-  ['u8', 'UInt8'],
-  ['i16', 'Int16'],
-  ['u16', 'UInt16'],
-  ['i32', 'Int32'],
-  ['u32', 'UInt32'],
-  ['i64', 'Int64'],
-  ['u64', 'UInt64'],
-  ['f32', 'Float'],
-  ['f64', 'Double'],
-];
-const TYPE_SIZE = { i8: 1, u8: 1, i16: 2, u16: 2, i32: 4, u32: 4, i64: 8, u64: 8, f32: 4, f64: 8 };
+// ---------------------------------------------------------------------------
+// i18n
+// ---------------------------------------------------------------------------
+const t = (key, ...subs) => chrome.i18n.getMessage(key, subs.map(String)) || key;
 
-const FIRST_MODES = [
-  ['exact', 'Valor exato'],
-  ['bigger', 'Maior que'],
-  ['smaller', 'Menor que'],
-  ['between', 'Entre'],
-  ['unknown', 'Valor inicial desconhecido'],
-];
-const NEXT_MODES = [
-  ['exact', 'Valor exato'],
-  ['bigger', 'Maior que'],
-  ['smaller', 'Menor que'],
-  ['between', 'Entre'],
-  ['increased', 'Aumentou'],
-  ['decreased', 'Diminuiu'],
-  ['increasedBy', 'Aumentou em'],
-  ['decreasedBy', 'Diminuiu em'],
-  ['changed', 'Mudou'],
-  ['unchanged', 'Não mudou'],
-];
+// Erros do engine chegam como "código|param1|param2".
+function errText(e) {
+  const msg = String((e && e.message) || e);
+  const [code, ...params] = msg.split('|');
+  return chrome.i18n.getMessage(`err_${code}`, params) || msg;
+}
+
+function applyI18n(root = document) {
+  document.documentElement.lang = chrome.i18n.getUILanguage();
+  for (const n of root.querySelectorAll('[data-i18n]')) n.textContent = t(n.dataset.i18n);
+  for (const n of root.querySelectorAll('[data-i18n-title]')) n.title = t(n.dataset.i18nTitle);
+  for (const n of root.querySelectorAll('[data-i18n-placeholder]')) n.placeholder = t(n.dataset.i18nPlaceholder);
+}
+
+// ---------------------------------------------------------------------------
+// Tipos e modos
+// ---------------------------------------------------------------------------
+const NUMERIC_TYPES = ['i8', 'u8', 'i16', 'u16', 'i32', 'u32', 'i64', 'u64', 'f32', 'f64'];
+const STRING_TYPES = ['str8', 'str16'];
+const CONCRETE_TYPES = [...NUMERIC_TYPES, ...STRING_TYPES];
+const GROUP_TYPES = ['num', 'all'];
+const isStr = (type) => STRING_TYPES.includes(type);
+const DEFAULT_STR_LEN = 16;
+
+const FIRST_MODES = ['exact', 'bigger', 'smaller', 'between', 'unknown'];
+const NEXT_MODES = ['exact', 'bigger', 'smaller', 'between', 'increased', 'decreased', 'increasedBy', 'decreasedBy', 'changed', 'unchanged'];
+const STR_FIRST_MODES = ['exact'];
+const STR_NEXT_MODES = ['exact', 'changed', 'unchanged'];
 const NEEDS_VALUE = new Set(['exact', 'bigger', 'smaller', 'between', 'increasedBy', 'decreasedBy']);
 
 const POLL_MS = 500;
@@ -52,7 +52,7 @@ const state = {
   scanFrameId: null,
   busy: false,
   results: [],
-  selected: new Set(),
+  selected: new Set(), // chaves "tipo@endereço"
   lastClicked: null,
   cheats: [],
   cheatRows: new Map(),
@@ -65,6 +65,8 @@ const state = {
 // Utilidades
 // ---------------------------------------------------------------------------
 const hex = (a) => '0x' + (a >>> 0).toString(16).toUpperCase().padStart(8, '0');
+const rowKey = (r) => `${r.type}@${r.addr}`;
+const fmtNum = (n) => Number(n).toLocaleString();
 
 function parseAddr(s) {
   const clean = String(s).trim().replace(/^0x/i, '').replace(/[\s_]/g, '');
@@ -77,6 +79,10 @@ function fmtSize(n) {
   if (n >= 1 << 20) return (n / (1 << 20)).toFixed(1) + ' MB';
   return (n / 1024).toFixed(0) + ' KB';
 }
+
+// Strings da memória: corta NULs do fim e troca caracteres de controle por "·".
+const showStr = (s) => (s == null ? s : s.replace(/\0+$/, '').replace(/[\0-\x1f\x7f]/g, '·'));
+const showValue = (type, v) => (isStr(type) ? showStr(v) : v);
 
 function el(tag, props = {}, children = []) {
   const e = document.createElement(tag);
@@ -104,9 +110,10 @@ function setMsg(text, kind = 'info') {
   m.hidden = false;
   if (kind !== 'sticky') msgTimer = setTimeout(() => (m.hidden = true), kind === 'err' ? 6000 : 3500);
 }
+const showErr = (e) => setMsg(errText(e), 'err');
 
 function frameLabel(frameId, url) {
-  if (frameId === 0) return 'principal';
+  if (frameId === 0) return t('frameMain');
   try {
     return new URL(url).host || url;
   } catch {
@@ -115,20 +122,24 @@ function frameLabel(frameId, url) {
 }
 
 function debounce(fn, ms) {
-  let t;
+  let tm;
   return (...a) => {
-    clearTimeout(t);
-    t = setTimeout(() => fn(...a), ms);
+    clearTimeout(tm);
+    tm = setTimeout(() => fn(...a), ms);
   };
+}
+
+function typeOptions(types, selected) {
+  return types.map((v) => el('option', { value: v, text: t(`type_${v}`), selected: v === selected }));
 }
 
 // ---------------------------------------------------------------------------
 // Comunicação
 // ---------------------------------------------------------------------------
 async function send(frameId, cmd, args = {}) {
-  if (state.tabId == null) throw new Error('Nenhuma aba ativa');
+  if (state.tabId == null) throw new Error(t('noTab'));
   const r = await chrome.tabs.sendMessage(state.tabId, { type: 'wasmce', cmd, args }, { frameId });
-  if (!r) throw new Error('A página não respondeu');
+  if (!r) throw new Error(t('noResponse'));
   if (!r.ok) throw new Error(r.error);
   return r.result;
 }
@@ -178,7 +189,7 @@ async function refreshTargets() {
 
   const prev = state.target;
   state.target =
-    (prev && !tabChanged && state.targets.find((t) => t.frameId === prev.frameId && t.id === prev.id)) ||
+    (prev && !tabChanged && state.targets.find((x) => x.frameId === prev.frameId && x.id === prev.id)) ||
     [...state.targets].sort((a, b) => b.size - a.size)[0] ||
     null;
   renderTargets();
@@ -190,30 +201,24 @@ async function refreshTargets() {
   await syncStatus();
   await syncFreezes();
 
-  if (!state.targets.length) {
-    setMsg(
-      'Nenhuma memória WebAssembly encontrada nesta aba. Se a página já estava aberta antes da extensão, recarregue-a.',
-      'sticky',
-    );
-  } else if (!$('#msg').classList.contains('err')) {
-    setMsg('');
-  }
+  if (!state.targets.length) setMsg(t('noMemoryMsg'), 'sticky');
+  else if (!$('#msg').classList.contains('err')) setMsg('');
 }
-const refreshTargetsSoon = debounce(() => refreshTargets().catch((e) => setMsg(e.message, 'err')), 400);
+const refreshTargetsSoon = debounce(() => refreshTargets().catch(showErr), 400);
 
 function renderTargets() {
   const sel = $('#target');
   sel.replaceChildren();
   if (!state.targets.length) {
-    sel.append(el('option', { text: '— nenhuma memória wasm —', value: '' }));
+    sel.append(el('option', { text: t('noMemoryOption'), value: '' }));
     sel.disabled = true;
     return;
   }
   sel.disabled = false;
-  for (const t of state.targets) {
-    const label = `#${t.id} · ${fmtSize(t.size)}${t.shared ? ' · shared' : ''} · ${frameLabel(t.frameId, t.frameUrl)} · ${t.source}`;
-    const opt = el('option', { text: label, value: `${t.frameId}|${t.id}` });
-    if (t === state.target) opt.selected = true;
+  for (const x of state.targets) {
+    const label = `#${x.id} · ${fmtSize(x.size)}${x.shared ? ' · shared' : ''} · ${frameLabel(x.frameId, x.frameUrl)} · ${x.source}`;
+    const opt = el('option', { text: label, value: `${x.frameId}|${x.id}` });
+    if (x === state.target) opt.selected = true;
     sel.append(opt);
   }
 }
@@ -221,7 +226,7 @@ function renderTargets() {
 async function syncStatus() {
   state.scan = null;
   state.scanFrameId = null;
-  const frameIds = [...new Set(state.targets.map((t) => t.frameId))];
+  const frameIds = [...new Set(state.targets.map((x) => x.frameId))];
   for (const frameId of frameIds) {
     try {
       const st = await send(frameId, 'status');
@@ -243,20 +248,35 @@ async function syncStatus() {
 // ---------------------------------------------------------------------------
 // Busca
 // ---------------------------------------------------------------------------
+const currentType = () => (state.scan ? state.scan.type : $('#type').value);
+
+function modesFor(type, next) {
+  if (isStr(type)) return next ? STR_NEXT_MODES : STR_FIRST_MODES;
+  return next ? NEXT_MODES : FIRST_MODES;
+}
+
 function renderModes() {
   const modeSel = $('#mode');
+  const type = currentType();
+  const next = !!state.scan;
+  const key = `${next}:${type}`;
+  if (modeSel.dataset.key === key && modeSel.options.length) return;
+  modeSel.dataset.key = key;
   const current = modeSel.value;
-  const modes = state.scan ? NEXT_MODES : FIRST_MODES;
-  modeSel.replaceChildren(...modes.map(([v, l]) => el('option', { value: v, text: l })));
-  if (modes.some(([v]) => v === current)) modeSel.value = current;
+  const modes = modesFor(type, next);
+  modeSel.replaceChildren(...modes.map((v) => el('option', { value: v, text: t(`mode_${v}`) })));
+  if (modes.includes(current)) modeSel.value = current;
   renderValueInputs();
 }
 
 function renderValueInputs() {
   const mode = $('#mode').value;
+  const type = currentType();
   $('#value').hidden = !NEEDS_VALUE.has(mode);
   $('#value2').hidden = mode !== 'between';
-  $('#value').placeholder = mode === 'between' ? 'De' : 'Valor';
+  $('#value').placeholder = mode === 'between' ? t('phFrom') : isStr(type) ? t('phText') : t('phValue');
+  $('#ciWrap').hidden = !(isStr(type) || type === 'all');
+  $('#aligned').closest('label').hidden = isStr(type);
 }
 
 function renderScanControls() {
@@ -271,19 +291,14 @@ function renderScanControls() {
   $('#nextScan').disabled = busy;
   $('#undoScan').disabled = busy || !state.scan?.canUndo;
   $('#resetScan').disabled = busy;
-  $('#type').disabled = has || busy;
-  $('#aligned').disabled = has || busy;
+  for (const id of ['#type', '#aligned', '#caseInsensitive']) $(id).disabled = has || busy;
   if (has) {
     $('#type').value = state.scan.type;
     $('#aligned').checked = state.scan.aligned;
+    $('#caseInsensitive').checked = !!state.scan.caseInsensitive;
   }
-  const modeSel = $('#mode');
-  const wantNext = has;
-  const isNext = modeSel.dataset.phase === 'next';
-  if (wantNext !== isNext || !modeSel.options.length) {
-    modeSel.dataset.phase = wantNext ? 'next' : 'first';
-    renderModes();
-  }
+  renderModes();
+  renderValueInputs();
   renderScanInfo();
   $('#progress').hidden = !busy;
 }
@@ -295,8 +310,15 @@ function renderScanInfo() {
     return;
   }
   const n = state.scan.count;
-  const shown = Math.min(n, RESULTS_LIMIT);
-  info.textContent = `Busca ${state.scan.scanNo} · ${n.toLocaleString('pt-BR')} encontrado(s)${n > shown ? ` (mostrando ${shown})` : ''}`;
+  const parts = [t('scanInfo', state.scan.scanNo, fmtNum(n))];
+  if (n > RESULTS_LIMIT) parts.push(t('scanShowing', RESULTS_LIMIT));
+  if (state.scan.truncated) parts.push(t('scanTruncated'));
+  info.textContent = parts.join(' ');
+  info.title = state.scan.perType
+    ? Object.entries(state.scan.perType)
+        .map(([ty, c]) => `${t(`short_${ty}`)}: ${fmtNum(c)}`)
+        .join('\n')
+    : '';
 }
 
 function setProgress(ratio) {
@@ -309,9 +331,14 @@ async function doScan(first) {
   const args = { mode, value: $('#value').value, value2: $('#value2').value };
   let frameId;
   if (first) {
-    if (!state.target) return setMsg('Selecione uma memória', 'err');
+    if (!state.target) return setMsg(t('selectMemory'), 'err');
     frameId = state.target.frameId;
-    Object.assign(args, { memId: state.target.id, type: $('#type').value, aligned: $('#aligned').checked });
+    Object.assign(args, {
+      memId: state.target.id,
+      type: $('#type').value,
+      aligned: $('#aligned').checked,
+      caseInsensitive: $('#caseInsensitive').checked,
+    });
   } else {
     frameId = state.scanFrameId;
   }
@@ -324,9 +351,9 @@ async function doScan(first) {
     state.scan = st.scan;
     state.scanFrameId = frameId;
     state.selected.clear();
-    setMsg(`${st.scan.count.toLocaleString('pt-BR')} resultado(s) em ${st.elapsed} ms`);
+    setMsg(t('scanDone', fmtNum(st.scan.count), st.elapsed));
   } catch (e) {
-    setMsg(e.message, 'err');
+    showErr(e);
   } finally {
     state.busy = false;
     renderScanControls();
@@ -342,7 +369,7 @@ async function scanCommand(cmd) {
     if (!st.scan) state.scanFrameId = null;
     state.selected.clear();
   } catch (e) {
-    setMsg(e.message, 'err');
+    showErr(e);
   }
   renderScanControls();
   await pollResults();
@@ -368,17 +395,15 @@ async function pollResults() {
 
 function renderResults() {
   const tb = $('#results tbody');
-  const rows = state.results.map((r) =>
-    el(
-      'tr',
-      { class: state.selected.has(r.addr) ? 'sel' : '', dataset: { addr: r.addr } },
-      [
-        el('td', { text: hex(r.addr) }),
-        el('td', { text: r.value ?? '??', class: r.value !== r.prev ? 'changed' : '' }),
-        el('td', { text: r.prev ?? '' }),
-      ],
-    ),
-  );
+  const rows = state.results.map((r) => {
+    const key = rowKey(r);
+    return el('tr', { class: state.selected.has(key) ? 'sel' : '', dataset: { key } }, [
+      el('td', { text: hex(r.addr) }),
+      el('td', { class: 'type-cell', text: t(`short_${r.type}`) }),
+      el('td', { text: showValue(r.type, r.value) ?? '??', class: r.value !== r.prev ? 'changed' : '' }),
+      el('td', { text: showValue(r.type, r.prev) ?? '' }),
+    ]);
+  });
   tb.replaceChildren(...rows);
   $('#addSelected').disabled = state.selected.size === 0;
 }
@@ -386,31 +411,34 @@ function renderResults() {
 function onResultClick(e) {
   const tr = e.target.closest('tr');
   if (!tr) return;
-  const addr = Number(tr.dataset.addr);
+  const key = tr.dataset.key;
   if (e.shiftKey && state.lastClicked != null) {
-    const addrs = state.results.map((r) => r.addr);
-    let a = addrs.indexOf(state.lastClicked);
-    let b = addrs.indexOf(addr);
+    const keys = state.results.map(rowKey);
+    let a = keys.indexOf(state.lastClicked);
+    let b = keys.indexOf(key);
     if (a > b) [a, b] = [b, a];
     if (!e.ctrlKey && !e.metaKey) state.selected.clear();
-    for (let i = a; i <= b; i++) state.selected.add(addrs[i]);
+    for (let i = a; i <= b; i++) state.selected.add(keys[i]);
   } else if (e.ctrlKey || e.metaKey) {
-    if (state.selected.has(addr)) state.selected.delete(addr);
-    else state.selected.add(addr);
-    state.lastClicked = addr;
+    if (state.selected.has(key)) state.selected.delete(key);
+    else state.selected.add(key);
+    state.lastClicked = key;
   } else {
-    state.selected = new Set([addr]);
-    state.lastClicked = addr;
+    state.selected = new Set([key]);
+    state.lastClicked = key;
   }
   renderResults();
 }
 
-function addResultsToTable(addrs) {
+function addResultsToTable(keys) {
   if (!state.scan) return;
-  const t = state.targets.find((x) => x.frameId === state.scanFrameId && x.id === state.scan.memId);
-  const frameUrl = t ? t.frameUrl : state.frames.find((f) => f.frameId === state.scanFrameId)?.url;
-  for (const addr of addrs) {
-    addCheat({ addr, type: state.scan.type, memId: state.scan.memId, frameUrl });
+  const tg = state.targets.find((x) => x.frameId === state.scanFrameId && x.id === state.scan.memId);
+  const frameUrl = tg ? tg.frameUrl : state.frames.find((f) => f.frameId === state.scanFrameId)?.url;
+  const byKey = new Map(state.results.map((r) => [rowKey(r), r]));
+  for (const key of keys) {
+    const r = byKey.get(key);
+    if (!r) continue;
+    addCheat({ addr: r.addr, type: r.type, len: r.len, memId: state.scan.memId, frameUrl });
   }
 }
 
@@ -418,20 +446,22 @@ function addResultsToTable(addrs) {
 // Tabela de endereços
 // ---------------------------------------------------------------------------
 const storageKey = () => `table:${state.origin || 'unknown'}`;
+const memIdOf = (v) => (String(v).includes('.') ? String(v) : `0.${v}`);
 
 async function loadCheats() {
   const data = await chrome.storage.local.get(storageKey());
   const list = data[storageKey()] || [];
-  state.cheats = list.map((c) => ({ ...c, memId: String(c.memId).includes('.') ? String(c.memId) : `0.${c.memId}`, frozen: false, value: null }));
+  state.cheats = list.map((c) => ({ ...c, memId: memIdOf(c.memId), frozen: false, value: null }));
   renderCheats();
 }
 
 const saveCheats = debounce(() => {
-  const list = state.cheats.map(({ id, desc, addr, type, memId, frameUrl, interval }) => ({
+  const list = state.cheats.map(({ id, desc, addr, type, len, memId, frameUrl, interval }) => ({
     id,
     desc,
     addr,
     type,
+    len,
     memId,
     frameUrl,
     interval,
@@ -439,12 +469,13 @@ const saveCheats = debounce(() => {
   chrome.storage.local.set({ [storageKey()]: list });
 }, 300);
 
-function addCheat({ addr, type, memId, frameUrl, desc = '' }) {
+function addCheat({ addr, type, len, memId, frameUrl, desc = '' }) {
   state.cheats.push({
     id: crypto.randomUUID(),
-    desc: desc || `Endereço ${state.cheats.length + 1}`,
+    desc: desc || t('defaultDesc', state.cheats.length + 1),
     addr,
     type,
+    len: isStr(type) ? len || DEFAULT_STR_LEN : undefined,
     memId,
     frameUrl,
     interval: 100,
@@ -455,9 +486,11 @@ function addCheat({ addr, type, memId, frameUrl, desc = '' }) {
   saveCheats();
 }
 
+const cheatArgs = (c) => ({ memId: c.memId, addr: c.addr, type: c.type, len: c.len });
+
 async function syncFreezes() {
   const active = new Set();
-  const frameIds = [...new Set(state.targets.map((t) => t.frameId))];
+  const frameIds = [...new Set(state.targets.map((x) => x.frameId))];
   await Promise.all(
     frameIds.map(async (frameId) => {
       try {
@@ -478,7 +511,7 @@ function renderCheats() {
     const freeze = el('input', {
       type: 'checkbox',
       checked: c.frozen,
-      title: 'Congelar valor',
+      title: t('freezeTitle'),
       onchange: (e) => setFrozen(c, e.target.checked),
     });
     const desc = el('input', {
@@ -491,28 +524,31 @@ function renderCheats() {
         saveCheats();
       },
     });
-    const addr = el('span', { class: 'addr', text: hex(c.addr), title: 'Ver no visualizador de memória', onclick: () => openHex(c.addr) });
+    const addr = el('span', { class: 'addr', text: hex(c.addr), title: t('viewInMemory'), onclick: () => openHex(c.addr) });
     const type = el(
       'select',
       {
         class: 'type',
+        title: isStr(c.type) ? t('textLen', c.len) : '',
         onchange: async (e) => {
           c.type = e.target.value;
+          c.len = isStr(c.type) ? c.len || DEFAULT_STR_LEN : undefined;
+          e.target.title = isStr(c.type) ? t('textLen', c.len) : '';
           saveCheats();
           if (c.frozen) await setFrozen(c, true);
         },
       },
-      TYPES.map(([v, l]) => el('option', { value: v, text: l, selected: v === c.type })),
+      CONCRETE_TYPES.map((v) => el('option', { value: v, text: t(`short_${v}`), selected: v === c.type })),
     );
     const val = el('input', {
       class: 'val',
       type: 'text',
-      value: c.value ?? '',
+      value: showValue(c.type, c.value) ?? '',
       spellcheck: false,
       onkeydown: (e) => {
         if (e.key === 'Enter') e.target.blur();
         if (e.key === 'Escape') {
-          e.target.value = c.value ?? '';
+          e.target.value = showValue(c.type, c.value) ?? '';
           e.target.blur();
         }
       },
@@ -522,7 +558,7 @@ function renderCheats() {
       class: 'ms',
       type: 'text',
       value: String(c.interval),
-      title: 'Intervalo do freeze em ms (0 = todo frame)',
+      title: t('msTitle'),
       onchange: async (e) => {
         const n = Math.max(0, parseInt(e.target.value, 10) || 0);
         c.interval = n;
@@ -531,7 +567,7 @@ function renderCheats() {
         if (c.frozen) await setFrozen(c, true);
       },
     });
-    const del = el('button', { text: '✕', title: 'Remover', onclick: () => removeCheat(c) });
+    const del = el('button', { text: '✕', title: t('remove'), onclick: () => removeCheat(c) });
     const tr = el('tr', { class: c.frozen ? 'frozen' : '' }, [
       el('td', {}, freeze),
       el('td', {}, desc),
@@ -552,13 +588,7 @@ async function setFrozen(c, on) {
   const frameId = frameForUrl(c.frameUrl);
   try {
     if (on) {
-      const r = await send(frameId, 'freeze', {
-        key: c.id,
-        memId: c.memId,
-        addr: c.addr,
-        type: c.type,
-        interval: c.interval,
-      });
+      const r = await send(frameId, 'freeze', { key: c.id, ...cheatArgs(c), interval: c.interval });
       c.value = r.value;
     } else {
       await send(frameId, 'unfreeze', { key: c.id });
@@ -566,7 +596,7 @@ async function setFrozen(c, on) {
     c.frozen = on;
   } catch (e) {
     c.frozen = false;
-    setMsg(e.message, 'err');
+    showErr(e);
   }
   const row = state.cheatRows.get(c.id);
   if (row) {
@@ -579,23 +609,16 @@ async function writeCheat(c, value) {
   const frameId = frameForUrl(c.frameUrl);
   try {
     if (c.frozen) {
-      const r = await send(frameId, 'freeze', {
-        key: c.id,
-        memId: c.memId,
-        addr: c.addr,
-        type: c.type,
-        value,
-        interval: c.interval,
-      });
+      const r = await send(frameId, 'freeze', { key: c.id, ...cheatArgs(c), value, interval: c.interval });
       c.value = r.value;
     } else {
-      c.value = await send(frameId, 'write', { memId: c.memId, addr: c.addr, type: c.type, value });
+      c.value = await send(frameId, 'write', { ...cheatArgs(c), value });
     }
   } catch (e) {
-    setMsg(e.message, 'err');
+    showErr(e);
   }
   const row = state.cheatRows.get(c.id);
-  if (row && document.activeElement !== row.val) row.val.value = c.value ?? '';
+  if (row && document.activeElement !== row.val) row.val.value = showValue(c.type, c.value) ?? '';
 }
 
 async function removeCheat(c) {
@@ -623,16 +646,14 @@ async function pollCheats() {
     [...byFrame].map(async ([frameId, list]) => {
       let values;
       try {
-        values = await send(frameId, 'readMany', {
-          items: list.map((c) => ({ memId: c.memId, addr: c.addr, type: c.type })),
-        });
+        values = await send(frameId, 'readMany', { items: list.map(cheatArgs) });
       } catch {
         values = list.map(() => null);
       }
       list.forEach((c, i) => {
         c.value = values[i];
         const row = state.cheatRows.get(c.id);
-        if (row && document.activeElement !== row.val) row.val.value = c.value ?? '??';
+        if (row && document.activeElement !== row.val) row.val.value = showValue(c.type, c.value) ?? '??';
       });
     }),
   );
@@ -641,19 +662,20 @@ async function pollCheats() {
 function exportTable() {
   const data = {
     format: 'wasm-cheat-engine',
-    version: 1,
+    version: 2,
     origin: state.origin,
-    entries: state.cheats.map(({ desc, addr, type, memId, frameUrl, interval }) => ({
+    entries: state.cheats.map(({ desc, addr, type, len, memId, frameUrl, interval }) => ({
       desc,
       addr: hex(addr),
       type,
+      len,
       memId,
       frameUrl,
       interval,
     })),
   };
   const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
-  let host = 'tabela';
+  let host = 'table';
   try {
     host = new URL(state.origin).host || host;
   } catch {
@@ -668,17 +690,18 @@ async function importTable(file) {
   try {
     const data = JSON.parse(await file.text());
     const entries = Array.isArray(data) ? data : data.entries;
-    if (!Array.isArray(entries)) throw new Error('Arquivo inválido');
+    if (!Array.isArray(entries)) throw new Error(t('invalidFile'));
     let n = 0;
     for (const e of entries) {
       const addr = typeof e.addr === 'number' ? e.addr : parseAddr(e.addr);
-      if (!Number.isFinite(addr) || !TYPE_SIZE[e.type]) continue;
+      if (!Number.isFinite(addr) || !CONCRETE_TYPES.includes(e.type)) continue;
       state.cheats.push({
         id: crypto.randomUUID(),
         desc: String(e.desc ?? ''),
         addr,
         type: e.type,
-        memId: String(e.memId ?? '0.0'),
+        len: isStr(e.type) ? Math.max(1, parseInt(e.len, 10) || DEFAULT_STR_LEN) : undefined,
+        memId: memIdOf(e.memId ?? '0.0'),
         frameUrl: e.frameUrl ?? state.target?.frameUrl,
         interval: Math.max(0, parseInt(e.interval, 10) || 100),
         frozen: false,
@@ -688,9 +711,9 @@ async function importTable(file) {
     }
     renderCheats();
     saveCheats();
-    setMsg(`${n} endereço(s) importado(s)`);
+    setMsg(t('imported', n));
   } catch (e) {
-    setMsg(`Falha ao importar: ${e.message}`, 'err');
+    setMsg(t('importFailed', e.message), 'err');
   }
 }
 
@@ -712,10 +735,10 @@ async function pollHex() {
   try {
     r = await send(state.target.frameId, 'readBytes', { memId: state.target.id, addr: state.hexAddr, length: HEX_BYTES });
   } catch (e) {
-    $('#hex').textContent = e.message;
+    $('#hex').textContent = errText(e);
     return;
   }
-  $('#hexSize').textContent = `tamanho ${fmtSize(r.size)}`;
+  $('#hexSize').textContent = t('memSize', fmtSize(r.size));
   const prev = state.hexPrev && state.hexPrev.addr === r.addr ? state.hexPrev.bytes : null;
   const lines = [];
   for (let off = 0; off < r.bytes.length; off += 16) {
@@ -765,22 +788,31 @@ async function poll() {
 // Eventos
 // ---------------------------------------------------------------------------
 function bindUi() {
-  $('#manualType').replaceChildren(...TYPES.map(([v, l]) => el('option', { value: v, text: l, selected: v === 'i32' })));
+  $('#type').replaceChildren(
+    el('optgroup', { label: t('groupNumeric') }, typeOptions(NUMERIC_TYPES, 'i32')),
+    el('optgroup', { label: t('groupText') }, typeOptions(STRING_TYPES)),
+    el('optgroup', { label: t('groupMulti') }, typeOptions(GROUP_TYPES)),
+  );
+  $('#manualType').replaceChildren(...typeOptions(CONCRETE_TYPES, 'i32'));
 
   $('#target').addEventListener('change', (e) => {
     const [fid, id] = e.target.value.split('|');
     const frameId = Number(fid);
-    state.target = state.targets.find((t) => t.frameId === frameId && t.id === id) || null;
+    state.target = state.targets.find((x) => x.frameId === frameId && x.id === id) || null;
     state.hexPrev = null;
     renderScanControls();
   });
-  $('#refreshTargets').addEventListener('click', () => refreshTargets().catch((e) => setMsg(e.message, 'err')));
+  $('#refreshTargets').addEventListener('click', () => refreshTargets().catch(showErr));
+  $('#type').addEventListener('change', () => renderScanControls());
   $('#mode').addEventListener('change', renderValueInputs);
   $('#firstScan').addEventListener('click', () => doScan(true));
   $('#nextScan').addEventListener('click', () => doScan(false));
   $('#undoScan').addEventListener('click', () => scanCommand('undoScan'));
   $('#resetScan').addEventListener('click', () => scanCommand('resetScan'));
-  $('#cancelScan').addEventListener('click', () => state.scanFrameId != null || state.target ? send(state.scanFrameId ?? state.target.frameId, 'cancel').catch(() => {}) : null);
+  $('#cancelScan').addEventListener('click', () => {
+    const fid = state.scanFrameId ?? state.target?.frameId;
+    if (fid != null) send(fid, 'cancel').catch(() => {});
+  });
 
   for (const id of ['#value', '#value2']) {
     $(id).addEventListener('keydown', (e) => {
@@ -793,7 +825,7 @@ function bindUi() {
   tb.addEventListener('click', onResultClick);
   tb.addEventListener('dblclick', (e) => {
     const tr = e.target.closest('tr');
-    if (tr) addResultsToTable([Number(tr.dataset.addr)]);
+    if (tr) addResultsToTable([tr.dataset.key]);
   });
   $('#addSelected').addEventListener('click', () => {
     addResultsToTable([...state.selected]);
@@ -803,8 +835,8 @@ function bindUi() {
 
   $('#manualAdd').addEventListener('click', () => {
     const addr = parseAddr($('#manualAddr').value);
-    if (!Number.isFinite(addr)) return setMsg('Endereço inválido (use hex, ex.: 1A2B0)', 'err');
-    if (!state.target) return setMsg('Selecione uma memória', 'err');
+    if (!Number.isFinite(addr)) return setMsg(t('invalidAddr'), 'err');
+    if (!state.target) return setMsg(t('selectMemory'), 'err');
     addCheat({ addr, type: $('#manualType').value, memId: state.target.id, frameUrl: state.target.frameUrl });
     $('#manualAddr').value = '';
   });
@@ -866,11 +898,12 @@ function bindChrome() {
 }
 
 async function init() {
+  applyI18n();
   bindUi();
   bindChrome();
   state.windowId = (await chrome.windows.getCurrent()).id;
   renderScanControls();
-  await refreshTargets().catch((e) => setMsg(e.message, 'err'));
+  await refreshTargets().catch(showErr);
   setInterval(poll, POLL_MS);
 }
 

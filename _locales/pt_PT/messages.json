@@ -380,6 +380,124 @@
   "err_engineTimeout": {
     "message": "O engine não respondeu. Recarregue a página."
   },
+  "ptrTitle": {
+    "message": "Busca de ponteiros"
+  },
+  "ptrTarget": {
+    "message": "Endereço alvo"
+  },
+  "ptrType": {
+    "message": "Tipo do valor"
+  },
+  "ptrMaxLevel": {
+    "message": "Nível máximo"
+  },
+  "ptrMaxOffset": {
+    "message": "Offset máximo (hex)"
+  },
+  "ptrStaticStart": {
+    "message": "Início da região estática"
+  },
+  "ptrStaticEnd": {
+    "message": "Fim da região estática"
+  },
+  "ptrStatic_heapBase": {
+    "message": "Região estática lida do binário wasm (segmentos de dados até o __heap_base)."
+  },
+  "ptrStatic_dataEnd": {
+    "message": "Região estática lida do binário wasm (segmentos de dados até o __data_end)."
+  },
+  "ptrStatic_stack": {
+    "message": "Região estática lida do binário wasm (segmentos de dados até o topo da pilha)."
+  },
+  "ptrStatic_estimated": {
+    "message": "Região estática estimada a partir dos segmentos de dados do wasm. Ajuste se precisar."
+  },
+  "ptrStatic_unknown": {
+    "message": "Não deu para ler o binário wasm (a página provavelmente carregou antes da extensão). Informe a região estática à mão."
+  },
+  "ptrScan": {
+    "message": "Buscar ponteiros"
+  },
+  "ptrClear": {
+    "message": "Limpar"
+  },
+  "ptrInfo": {
+    "message": "$P1$ caminho(s) de ponteiro",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "ptrTruncated": {
+    "message": "(limite atingido)"
+  },
+  "ptrDone": {
+    "message": "$P1$ caminho(s) de ponteiro em $P2$ ms",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "ptrColBase": {
+    "message": "Base"
+  },
+  "ptrColOffsets": {
+    "message": "Offsets"
+  },
+  "ptrColResolved": {
+    "message": "→ Endereço"
+  },
+  "ptrHint": {
+    "message": "Duplo clique adiciona o caminho à tabela. Depois de reiniciar o jogo, ache o endereço de novo e faça o rescan: só os caminhos estáveis sobrevivem."
+  },
+  "ptrRescanAddr": {
+    "message": "Aponta para o endereço"
+  },
+  "ptrRescanValue": {
+    "message": "O valor é"
+  },
+  "ptrRescan": {
+    "message": "Rescan"
+  },
+  "ptrRescanDone": {
+    "message": "$P1$ de $P2$ caminho(s) mantido(s)",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "ptrScanThis": {
+    "message": "Buscar ponteiros para este endereço"
+  },
+  "ptrEntryTitle": {
+    "message": "Ponteiro: $P1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "err_badRange": {
+    "message": "Região estática inválida"
+  },
+  "err_tooManyPointers": {
+    "message": "Candidatos a ponteiro demais ($P1$). Aumente o início da região estática.",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
   "short_i8": {
     "message": "Int8"
   },

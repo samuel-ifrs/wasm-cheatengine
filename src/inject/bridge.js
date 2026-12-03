@@ -8,7 +8,7 @@
   const EV_RES = '__wasmce_res';
   const EV_EVT = '__wasmce_evt';
   // Buscas podem demorar bastante em memórias grandes: sem timeout.
-  const LONG_CMDS = new Set(['firstScan', 'nextScan']);
+  const LONG_CMDS = new Set(['firstScan', 'nextScan', 'pointerScan', 'pointerRescan']);
   const TIMEOUT_MS = 10000;
 
   const prefix = Math.random().toString(36).slice(2);

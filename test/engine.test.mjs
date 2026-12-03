@@ -276,6 +276,88 @@ test('write e freeze de string com tamanho fixo', async () => {
   await call('unfreeze', { key: 's' });
 });
 
+// Monta um módulo wasm: memória exportada, segmento de dados em 0x400,
+// __stack_pointer (global mutável) e __heap_base exportado (opcional).
+function buildModule({ dataOffset = 0x400, heapBase = 0x2000, sp = 0x1800, exportHeapBase = true } = {}) {
+  const uleb = (n) => { const o = []; do { let b = n & 0x7f; n >>>= 7; if (n) b |= 0x80; o.push(b); } while (n); return o; };
+  const sleb = (n) => { const o = []; for (;;) { const b = n & 0x7f; n >>= 7; if ((n === 0 && !(b & 0x40)) || (n === -1 && b & 0x40)) { o.push(b); return o; } o.push(b | 0x80); } };
+  const str = (t) => [...uleb(t.length), ...new TextEncoder().encode(t)];
+  const sec = (id, body) => [id, ...uleb(body.length), ...body];
+  const mem = sec(5, [1, 0, 1]);
+  const glob = sec(6, [2, 0x7f, 1, 0x41, ...sleb(sp), 0x0b, 0x7f, 0, 0x41, ...sleb(heapBase), 0x0b]);
+  const exps = [[...str('mem'), 2, 0]];
+  if (exportHeapBase) exps.push([...str('__heap_base'), 3, 1]);
+  const exp = sec(7, [...uleb(exps.length), ...exps.flat()]);
+  const data = sec(11, [1, 0, 0x41, ...sleb(dataOffset), 0x0b, ...uleb(4), 65, 66, 67, 68]);
+  return new Uint8Array([0, 0x61, 0x73, 0x6d, 1, 0, 0, 0, ...mem, ...glob, ...exp, ...data]);
+}
+
+const lastMem = async () => (await call('listMemories')).at(-1);
+
+test('região estática lida do binário (instantiate, Module+Instance, instantiateStreaming)', async () => {
+  await WebAssembly.instantiate(buildModule());
+  assert.deepEqual((await lastMem()).static, { start: 0x400, end: 0x2000, how: 'heapBase' });
+
+  new WebAssembly.Instance(new WebAssembly.Module(buildModule({ exportHeapBase: false, sp: 0x9000 })));
+  assert.deepEqual((await lastMem()).static, { start: 0x400, end: 0x9000, how: 'stack' });
+
+  if (typeof Response === 'function' && WebAssembly.instantiateStreaming) {
+    const res = new Response(buildModule({ heapBase: 0x3000 }), { headers: { 'content-type': 'application/wasm' } });
+    const { instance } = await WebAssembly.instantiateStreaming(res);
+    assert.ok(instance.exports.mem instanceof WebAssembly.Memory);
+    await new Promise((r) => setTimeout(r, 50));
+    assert.deepEqual((await lastMem()).static, { start: 0x400, end: 0x3000, how: 'heapBase' });
+  }
+
+  // stack-first sem __heap_base: estimado
+  new WebAssembly.Instance(new WebAssembly.Module(buildModule({ exportHeapBase: false, sp: 0x100, dataOffset: 0x800 })));
+  const st = (await lastMem()).static;
+  assert.equal(st.how, 'estimated');
+  assert.equal(st.start, 0x800);
+  assert.ok(st.end > 0x804);
+});
+
+test('pointer scan acha cadeias de 1 e 2 níveis e o rescan filtra', async () => {
+  const { mem, memId } = await freshMemory(8);
+  const dv = new DataView(mem.buffer);
+  const put = (a, v) => dv.setUint32(a, v, true);
+  // objeto do jogador em 0x10000, HP (f32) em +0x18
+  dv.setFloat32(0x10018, 100, true);
+  put(0x500, 0x10000); // estático -> jogador
+  put(0x20008, 0x10000); // mundo->jogador
+  put(0x600, 0x20000); // estático -> mundo
+  put(0x700, 0x10010); // estático -> jogador+0x10 (offset 8)
+
+  const r = await call('pointerScan', { memId, target: 0x10018, maxLevel: 3, maxOffset: 0x100, staticStart: 0x400, staticEnd: 0x2000 });
+  const key = (c) => `${c.base.toString(16)}:${c.offsets.map((o) => o.toString(16)).join(',')}`;
+  const found = r.chains.map(key);
+  for (const k of ['500:18', '700:8', '600:8,18']) assert.ok(found.includes(k), `${k} em ${found}`);
+
+  // a tabela consegue ler/escrever/congelar por ponteiro
+  assert.equal(await call('read', { memId, addr: 0x600, offsets: [8, 0x18], type: 'f32' }), '100');
+  assert.deepEqual(await call('resolveMany', { items: [{ memId, addr: 0x600, offsets: [8, 0x18] }] }), [0x10018]);
+
+  // o jogo "reinicia": o jogador vai para 0x30000
+  dv.setFloat32(0x30018, 55, true);
+  put(0x500, 0x30000);
+  put(0x20008, 0x30000);
+  put(0x700, 0);
+  let rs = await call('pointerRescan', { memId, chains: r.chains, mode: 'addr', addr: 0x30018 });
+  assert.deepEqual(rs.keep.map((i) => key(r.chains[i])).sort(), ['500:18', '600:8,18']);
+  rs = await call('pointerRescan', { memId, chains: r.chains, mode: 'value', type: 'f32', value: '55' });
+  assert.equal(rs.keep.length, 2);
+
+  // freeze segue o ponteiro mesmo que o objeto mude de lugar
+  await call('freeze', { key: 'php', memId, addr: 0x500, offsets: [0x18], type: 'f32', value: '999', interval: 5 });
+  assert.equal(dv.getFloat32(0x30018, true), 999);
+  dv.setFloat32(0x40018, 1, true);
+  put(0x500, 0x40000);
+  await new Promise((r) => setTimeout(r, 40));
+  assert.equal(dv.getFloat32(0x40018, true), 999);
+  await call('unfreeze', { key: 'php' });
+  await assert.rejects(call('pointerScan', { memId, target: 0x10018, staticStart: 10, staticEnd: 5 }), /badRange/);
+});
+
 let failed = 0;
 for (const { name, fn } of tests) {
   try {

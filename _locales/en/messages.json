@@ -380,6 +380,124 @@
   "err_engineTimeout": {
     "message": "The engine did not respond. Reload the page."
   },
+  "ptrTitle": {
+    "message": "Pointer scan"
+  },
+  "ptrTarget": {
+    "message": "Target address"
+  },
+  "ptrType": {
+    "message": "Value type"
+  },
+  "ptrMaxLevel": {
+    "message": "Max level"
+  },
+  "ptrMaxOffset": {
+    "message": "Max offset (hex)"
+  },
+  "ptrStaticStart": {
+    "message": "Static region start"
+  },
+  "ptrStaticEnd": {
+    "message": "Static region end"
+  },
+  "ptrStatic_heapBase": {
+    "message": "Static region read from the wasm binary (data segments up to __heap_base)."
+  },
+  "ptrStatic_dataEnd": {
+    "message": "Static region read from the wasm binary (data segments up to __data_end)."
+  },
+  "ptrStatic_stack": {
+    "message": "Static region read from the wasm binary (data segments up to the stack top)."
+  },
+  "ptrStatic_estimated": {
+    "message": "Static region estimated from the wasm data segments. Adjust it if needed."
+  },
+  "ptrStatic_unknown": {
+    "message": "Couldn't read the wasm binary (the page was probably loaded before the extension). Set the static region by hand."
+  },
+  "ptrScan": {
+    "message": "Scan pointers"
+  },
+  "ptrClear": {
+    "message": "Clear"
+  },
+  "ptrInfo": {
+    "message": "$P1$ pointer path(s)",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "ptrTruncated": {
+    "message": "(limit reached)"
+  },
+  "ptrDone": {
+    "message": "$P1$ pointer path(s) in $P2$ ms",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "ptrColBase": {
+    "message": "Base"
+  },
+  "ptrColOffsets": {
+    "message": "Offsets"
+  },
+  "ptrColResolved": {
+    "message": "→ Address"
+  },
+  "ptrHint": {
+    "message": "Double-click a path to add it to the table. After restarting the game, find the address again and rescan: only stable paths survive."
+  },
+  "ptrRescanAddr": {
+    "message": "Points to address"
+  },
+  "ptrRescanValue": {
+    "message": "Value is"
+  },
+  "ptrRescan": {
+    "message": "Rescan"
+  },
+  "ptrRescanDone": {
+    "message": "$P1$ of $P2$ path(s) kept",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "ptrScanThis": {
+    "message": "Pointer scan for this address"
+  },
+  "ptrEntryTitle": {
+    "message": "Pointer: $P1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "err_badRange": {
+    "message": "Invalid static region"
+  },
+  "err_tooManyPointers": {
+    "message": "Too many pointer candidates ($P1$). Raise the static region start.",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
   "short_i8": {
     "message": "Int8"
   },

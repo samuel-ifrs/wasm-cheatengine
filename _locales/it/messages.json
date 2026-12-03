@@ -380,6 +380,124 @@
   "err_engineTimeout": {
     "message": "Il motore non ha risposto. Ricarica la pagina."
   },
+  "ptrTitle": {
+    "message": "Ricerca puntatori"
+  },
+  "ptrTarget": {
+    "message": "Indirizzo di destinazione"
+  },
+  "ptrType": {
+    "message": "Tipo di valore"
+  },
+  "ptrMaxLevel": {
+    "message": "Livello massimo"
+  },
+  "ptrMaxOffset": {
+    "message": "Offset massimo (hex)"
+  },
+  "ptrStaticStart": {
+    "message": "Inizio della regione statica"
+  },
+  "ptrStaticEnd": {
+    "message": "Fine della regione statica"
+  },
+  "ptrStatic_heapBase": {
+    "message": "Regione statica letta dal binario wasm (segmenti di dati fino a __heap_base)."
+  },
+  "ptrStatic_dataEnd": {
+    "message": "Regione statica letta dal binario wasm (segmenti di dati fino a __data_end)."
+  },
+  "ptrStatic_stack": {
+    "message": "Regione statica letta dal binario wasm (segmenti di dati fino alla cima dello stack)."
+  },
+  "ptrStatic_estimated": {
+    "message": "Regione statica stimata dai segmenti di dati wasm. Modificala se serve."
+  },
+  "ptrStatic_unknown": {
+    "message": "Impossibile leggere il binario wasm (probabilmente la pagina è stata caricata prima dell’estensione). Imposta la regione statica a mano."
+  },
+  "ptrScan": {
+    "message": "Cerca puntatori"
+  },
+  "ptrClear": {
+    "message": "Svuota"
+  },
+  "ptrInfo": {
+    "message": "$P1$ percorso/i di puntatori",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "ptrTruncated": {
+    "message": "(limite raggiunto)"
+  },
+  "ptrDone": {
+    "message": "$P1$ percorso/i di puntatori in $P2$ ms",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "ptrColBase": {
+    "message": "Base"
+  },
+  "ptrColOffsets": {
+    "message": "Offset"
+  },
+  "ptrColResolved": {
+    "message": "→ Indirizzo"
+  },
+  "ptrHint": {
+    "message": "Doppio clic per aggiungere il percorso alla tabella. Dopo aver riavviato il gioco, ritrova l’indirizzo e ripeti la ricerca: restano solo i percorsi stabili."
+  },
+  "ptrRescanAddr": {
+    "message": "Punta all’indirizzo"
+  },
+  "ptrRescanValue": {
+    "message": "Il valore è"
+  },
+  "ptrRescan": {
+    "message": "Rifiltra"
+  },
+  "ptrRescanDone": {
+    "message": "$P1$ di $P2$ percorso/i mantenuti",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "ptrScanThis": {
+    "message": "Cerca puntatori a questo indirizzo"
+  },
+  "ptrEntryTitle": {
+    "message": "Puntatore: $P1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "err_badRange": {
+    "message": "Regione statica non valida"
+  },
+  "err_tooManyPointers": {
+    "message": "Troppi candidati puntatore ($P1$). Alza l’inizio della regione statica.",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
   "short_i8": {
     "message": "Int8"
   },

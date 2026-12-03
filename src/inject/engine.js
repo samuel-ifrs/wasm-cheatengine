@@ -80,6 +80,233 @@ function wasmCEEngine(cfg) {
     }
   };
 
+  // ---------------------------------------------------------------------------
+  // Leitura do binário wasm: região estática (dados globais) de cada memória.
+  // Endereços nessa região são fixos entre execuções: são as "bases" dos ponteiros.
+  // ---------------------------------------------------------------------------
+  const memStatic = new WeakMap(); // Memory -> { start, end, how }
+  const moduleInfo = new WeakMap(); // Module -> info do parse
+
+  function toU8(src) {
+    if (!src) return null;
+    if (src instanceof ArrayBuffer || (typeof SharedArrayBuffer !== 'undefined' && src instanceof SharedArrayBuffer)) return new Uint8Array(src);
+    if (ArrayBuffer.isView(src)) return new Uint8Array(src.buffer, src.byteOffset, src.byteLength);
+    return null;
+  }
+
+  // Lê só o necessário: imports (para contar globals importados), globals, exports e
+  // os cabeçalhos dos segmentos de dados. Nunca lança: em qualquer surpresa, retorna null.
+  function parseWasm(src) {
+    try {
+      const u = toU8(src);
+      if (!u || u.length < 8 || u[0] !== 0 || u[1] !== 0x61 || u[2] !== 0x73 || u[3] !== 0x6d) return null;
+      let p = 8;
+      const u32 = () => {
+        let r = 0;
+        let m = 1;
+        let b;
+        do {
+          b = u[p++];
+          r += (b & 0x7f) * m;
+          m *= 128;
+        } while (b & 0x80);
+        return r;
+      };
+      const s32 = () => {
+        let r = 0;
+        let shift = 0;
+        let b;
+        do {
+          b = u[p++];
+          r |= (b & 0x7f) << shift;
+          shift += 7;
+        } while (b & 0x80);
+        if (shift < 32 && b & 0x40) r |= -1 << shift;
+        return r;
+      };
+      const skipLeb = () => {
+        while (u[p++] & 0x80);
+      };
+      const skipName = () => {
+        const n = u32();
+        p += n;
+      };
+      const name = () => {
+        const n = u32();
+        const s = new TextDecoder().decode(u.subarray(p, p + n));
+        p += n;
+        return s;
+      };
+      const valtype = () => {
+        const t = u[p++];
+        if (t === 0x63 || t === 0x64) skipLeb(); // (ref null? ht)
+        return t;
+      };
+      const limits = () => {
+        const flags = u32();
+        skipLeb();
+        if (flags & 1) skipLeb();
+      };
+      const globals = []; // valor inicial (i32) ou null
+      // Expressão constante: i32.const / global.get / i32.add|sub|mul (extended-const).
+      const constExpr = () => {
+        const st = [];
+        for (;;) {
+          const op = u[p++];
+          if (op === 0x0b) return st.length ? st[st.length - 1] : null;
+          if (op === 0x41) st.push(s32());
+          else if (op === 0x42) (skipLeb(), st.push(null));
+          else if (op === 0x43) (p += 4, st.push(null));
+          else if (op === 0x44) (p += 8, st.push(null));
+          else if (op === 0x23) st.push(globals[u32()] ?? null);
+          else if (op === 0xd0) (skipLeb(), st.push(null));
+          else if (op === 0xd2) (u32(), st.push(null));
+          else if (op === 0x6a || op === 0x6b || op === 0x6c) {
+            const y = st.pop();
+            const x = st.pop();
+            st.push(x == null || y == null ? null : op === 0x6a ? (x + y) | 0 : op === 0x6b ? (x - y) | 0 : Math.imul(x, y));
+          } else throw new Error('expr');
+        }
+      };
+
+      const info = { dataStart: null, dataEnd: null, sp: null, globals: {} };
+      const exportedGlobals = {};
+      let firstMutI32 = null;
+      while (p < u.length) {
+        const id = u[p++];
+        const size = u32();
+        const end = p + size;
+        if (id === 2) {
+          for (let n = u32(); n > 0; n--) {
+            skipName();
+            skipName();
+            const kind = u[p++];
+            if (kind === 0) u32();
+            else if (kind === 1) (valtype(), limits());
+            else if (kind === 2) limits();
+            else if (kind === 3) (valtype(), p++, globals.push(null));
+            else if (kind === 4) (p++, u32());
+            else throw new Error('import');
+          }
+        } else if (id === 6) {
+          for (let n = u32(); n > 0; n--) {
+            const t = valtype();
+            const mut = u[p++];
+            const v = constExpr();
+            if (firstMutI32 === null && mut === 1 && t === 0x7f) firstMutI32 = v;
+            globals.push(t === 0x7f ? v : null);
+          }
+        } else if (id === 7) {
+          for (let n = u32(); n > 0; n--) {
+            const nm = name();
+            const kind = u[p++];
+            const idx = u32();
+            if (kind === 3) exportedGlobals[nm] = idx;
+          }
+        } else if (id === 11) {
+          for (let n = u32(); n > 0; n--) {
+            const flags = u32();
+            let off = null;
+            let memIdx = 0;
+            if (flags === 0) off = constExpr();
+            else if (flags === 2) (memIdx = u32(), (off = constExpr()));
+            else if (flags !== 1) throw new Error('data');
+            const len = u32();
+            p += len;
+            if (memIdx === 0 && off !== null && len > 0) {
+              const o = off >>> 0;
+              if (info.dataStart === null || o < info.dataStart) info.dataStart = o;
+              if (info.dataEnd === null || o + len > info.dataEnd) info.dataEnd = o + len;
+            }
+          }
+        }
+        p = end;
+      }
+      info.sp = firstMutI32 === null ? null : firstMutI32 >>> 0;
+      for (const nm of ['__heap_base', '__data_end', '__stack_pointer', '__global_base']) {
+        const v = globals[exportedGlobals[nm]];
+        if (v != null) info.globals[nm] = v >>> 0;
+      }
+      return info;
+    } catch {
+      return null;
+    }
+  }
+
+  // Região estática = [início dos dados, fim dos dados + BSS). O fim do BSS não está no
+  // binário: usa __heap_base/__data_end (se exportados) ou o topo da pilha quando ela
+  // vem depois dos dados (layout padrão do wasm-ld); senão, estima.
+  function staticRange(info, exportsObj) {
+    if (!info || info.dataStart == null) return null;
+    const g = (nm) => {
+      try {
+        const v = exportsObj && safeGet(exportsObj, nm);
+        if (WA.Global && v instanceof WA.Global) return Number(v.value) >>> 0;
+      } catch {
+        /* ignore */
+      }
+      return info.globals[nm] ?? null;
+    };
+    const start = info.dataStart;
+    const heapBase = g('__heap_base');
+    const dataEndSym = g('__data_end');
+    if (heapBase > start) return { start, end: heapBase, how: 'heapBase' };
+    if (dataEndSym > start) return { start, end: dataEndSym, how: 'dataEnd' };
+    if (info.sp > info.dataEnd) return { start, end: info.sp, how: 'stack' };
+    const align = 65536;
+    return { start, end: Math.ceil(info.dataEnd / align) * align + 0x100000, how: 'estimated' };
+  }
+
+  function attachStatic(mem, info, exportsObj) {
+    if (!isMemory(mem) || !info || memStatic.has(mem)) return;
+    const r = staticRange(info, exportsObj);
+    if (!r) return;
+    memStatic.set(mem, r);
+    emit('memories');
+  }
+
+  // Liga a info do módulo às memórias da instância (exportadas ou importadas).
+  function linkInstance(inst, imports, info) {
+    if (!info) return;
+    let exp = null;
+    try {
+      exp = inst.exports;
+    } catch {
+      /* ignore */
+    }
+    for (const k of safeKeys(exp || {})) {
+      const v = safeGet(exp, k);
+      if (isMemory(v)) attachStatic(v, info, exp);
+    }
+    if (imports && typeof imports === 'object') {
+      for (const ns of safeKeys(imports)) {
+        const o = safeGet(imports, ns);
+        for (const k of safeKeys(o || {})) {
+          const v = safeGet(o, k);
+          if (isMemory(v)) attachStatic(v, info, exp);
+        }
+      }
+    }
+  }
+
+  // instantiateStreaming/compileStreaming recebem Response: clona antes do original
+  // consumir o corpo e lê o binário em paralelo.
+  function teeSource(source, onInfo) {
+    return Promise.resolve(source).then((r) => {
+      try {
+        if (r && typeof r.clone === 'function') {
+          r.clone()
+            .arrayBuffer()
+            .then((buf) => onInfo(parseWasm(buf)))
+            .catch(() => onInfo(null));
+        } else onInfo(null);
+      } catch {
+        onInfo(null);
+      }
+      return r;
+    });
+  }
+
   function registerMemory(mem, source) {
     if (!isMemory(mem) || seenMem.has(mem)) return;
     seenMem.add(mem);
@@ -124,6 +351,8 @@ function wasmCEEngine(cfg) {
   }
 
   function installHooks() {
+    const OrigModule = WA.Module;
+
     WA.Memory = new Proxy(OrigMemory, {
       construct(target, args, newTarget) {
         const m = Reflect.construct(target, args, newTarget);
@@ -132,32 +361,74 @@ function wasmCEEngine(cfg) {
       },
     });
 
+    if (typeof OrigModule === 'function') {
+      WA.Module = new Proxy(OrigModule, {
+        construct(target, args, newTarget) {
+          const info = parseWasm(args[0]);
+          const m = Reflect.construct(target, args, newTarget);
+          if (info) moduleInfo.set(m, info);
+          return m;
+        },
+      });
+    }
+
     WA.Instance = new Proxy(OrigInstance, {
       construct(target, args, newTarget) {
         scanImports(args[1]);
         const inst = Reflect.construct(target, args, newTarget);
         scanInstance(inst, 'new WebAssembly.Instance');
+        linkInstance(inst, args[1], moduleInfo.get(args[0]));
         return inst;
       },
     });
 
-    for (const name of ['instantiate', 'instantiateStreaming']) {
+    const wrapAsync = (name, fn) => {
       const orig = WA[name];
-      if (typeof orig !== 'function') continue;
+      if (typeof orig !== 'function') return;
       WA[name] = new Proxy(orig, {
         apply(target, thisArg, args) {
-          scanImports(args[1]);
-          const p = Reflect.apply(target, thisArg, args);
-          if (p && typeof p.then === 'function') {
-            return p.then((r) => {
-              handleInstantiateResult(r, name);
-              return r;
-            });
-          }
-          return p;
+          return fn((a) => Reflect.apply(target, thisArg, a), args);
         },
       });
-    }
+    };
+    const then = (p, f) => (p && typeof p.then === 'function' ? p.then((r) => (f(r), r)) : p);
+
+    wrapAsync('compile', (call, args) => {
+      const info = parseWasm(args[0]);
+      return then(call(args), (m) => info && moduleInfo.set(m, info));
+    });
+
+    wrapAsync('compileStreaming', (call, args) => {
+      let resolveInfo;
+      const infoP = new Promise((r) => (resolveInfo = r));
+      const a = [teeSource(args[0], resolveInfo), ...args.slice(1)];
+      return then(call(a), (m) => infoP.then((info) => info && moduleInfo.set(m, info)));
+    });
+
+    wrapAsync('instantiate', (call, args) => {
+      scanImports(args[1]);
+      const isModule = typeof OrigModule === 'function' && args[0] instanceof OrigModule;
+      const info = isModule ? moduleInfo.get(args[0]) : parseWasm(args[0]);
+      return then(call(args), (r) => {
+        handleInstantiateResult(r, 'instantiate');
+        if (r && r.module && info) moduleInfo.set(r.module, info);
+        linkInstance(r instanceof OrigInstance ? r : r && r.instance, args[1], info);
+      });
+    });
+
+    wrapAsync('instantiateStreaming', (call, args) => {
+      scanImports(args[1]);
+      let resolveInfo;
+      const infoP = new Promise((r) => (resolveInfo = r));
+      const a = [teeSource(args[0], resolveInfo), ...args.slice(1)];
+      return then(call(a), (r) => {
+        handleInstantiateResult(r, 'instantiateStreaming');
+        infoP.then((info) => {
+          if (r && r.module && info) moduleInfo.set(r.module, info);
+          linkInstance(r && r.instance, args[1], info);
+        });
+      });
+    });
 
     // Fallback: qualquer acesso a instance.exports registra memórias exportadas.
     const d = Object.getOwnPropertyDescriptor(OrigInstance.prototype, 'exports');
@@ -997,6 +1268,19 @@ function wasmCEEngine(cfg) {
   // ---------------------------------------------------------------------------
   const sizeOf = (type, len) => (TYPES[type].str ? len | 0 : TYPES[type].size);
 
+  // Segue uma cadeia de ponteiros: p = base; para cada offset, p = u32[p] + offset.
+  function resolveAddr(mem, addr, offsets) {
+    if (!offsets || !offsets.length) return addr;
+    const buf = mem.buffer;
+    const dv = new DataView(buf);
+    let p = addr >>> 0;
+    for (const off of offsets) {
+      if (p + 4 > buf.byteLength) return null;
+      p = (dv.getUint32(p, true) + (off | 0)) >>> 0;
+    }
+    return p;
+  }
+
   // Número/BigInt, ou cópia dos bytes para strings.
   function readRaw(mem, addr, type, len) {
     const n = sizeOf(type, len);
@@ -1015,9 +1299,21 @@ function wasmCEEngine(cfg) {
     return true;
   }
 
-  function read({ memId, addr, type, len }) {
+  function read({ memId, addr, type, len, offsets }) {
     getType(type);
-    return fmt(type, readRaw(getMemory(memId), addr, type, len));
+    const mem = getMemory(memId);
+    const a = resolveAddr(mem, addr, offsets);
+    return a === null ? null : fmt(type, readRaw(mem, a, type, len));
+  }
+
+  function resolveMany({ items = [] }) {
+    return items.map((it) => {
+      try {
+        return resolveAddr(getMemory(it.memId), it.addr, it.offsets);
+      } catch {
+        return null;
+      }
+    });
   }
 
   function readMany({ items = [] }) {
@@ -1030,11 +1326,12 @@ function wasmCEEngine(cfg) {
     });
   }
 
-  function write({ memId, addr, type, value, len }) {
+  function write({ memId, addr, type, value, len, offsets }) {
     const mem = getMemory(memId);
     const raw = toWritable(type, value, len);
-    if (!writeRaw(mem, addr, type, raw)) fail('outOfRange');
-    return fmt(type, readRaw(mem, addr, type, TYPES[type].str ? raw.length : len));
+    const a = resolveAddr(mem, addr, offsets);
+    if (a === null || !writeRaw(mem, a, type, raw)) fail('outOfRange');
+    return fmt(type, readRaw(mem, a, type, TYPES[type].str ? raw.length : len));
   }
 
   function readBytes({ memId, addr, length = 256 }) {
@@ -1053,12 +1350,18 @@ function wasmCEEngine(cfg) {
   }
 
   // interval > 0: setInterval(ms). interval <= 0: a cada frame (requestAnimationFrame).
-  function freeze({ key, memId, addr, type, value, interval = 100, len }) {
+  // Com offsets, a cadeia é resolvida de novo a cada aplicação (o objeto pode mudar de lugar).
+  function freeze({ key, memId, addr, type, value, interval = 100, len, offsets }) {
     if (!key) fail('noKey');
     getType(type);
     const mem = getMemory(memId);
+    const a0 = resolveAddr(mem, addr, offsets);
     const raw =
-      value === undefined || value === null || value === '' ? readRaw(mem, addr, type, len) : toWritable(type, value, len);
+      value === undefined || value === null || value === ''
+        ? a0 === null
+          ? null
+          : readRaw(mem, a0, type, len)
+        : toWritable(type, value, len);
     if (raw === null) fail('outOfRange');
 
     const old = freezes.get(key);
@@ -1067,7 +1370,8 @@ function wasmCEEngine(cfg) {
     const f = { key, memId, addr, type, raw, interval: Number(interval) || 0, timer: null, raf: null, stopped: false };
     const apply = () => {
       try {
-        writeRaw(mem, addr, type, f.raw);
+        const a = resolveAddr(mem, addr, offsets);
+        if (a !== null) writeRaw(mem, a, type, f.raw);
       } catch {
         /* ignore */
       }
@@ -1106,6 +1410,194 @@ function wasmCEEngine(cfg) {
     return [...freezes.values()].map((f) => ({ key: f.key, value: fmt(f.type, f.raw), interval: f.interval }));
   }
 
+  // ---------------------------------------------------------------------------
+  // Busca de ponteiros (pointer scan), no estilo do Cheat Engine:
+  //  1. mapa reverso: todo u32 alinhado cujo valor parece um ponteiro -> (valor, endereço),
+  //     ordenado por valor (radix sort);
+  //  2. busca em largura de trás pra frente a partir do alvo: para cada endereço X, acha
+  //     os slots cujo valor está em [X - maxOffset, X]; slot na região estática = base
+  //     encontrada; senão, vira alvo do próximo nível.
+  // ---------------------------------------------------------------------------
+  const PTR_MAX_CANDIDATES = 48_000_000;
+  const PTR_MAX_NODES = 4_000_000;
+
+  async function sortPairs(vals, addrs, ticker, base) {
+    const n = vals.length;
+    let tv = new Uint32Array(n);
+    let ta = new Uint32Array(n);
+    const count = new Uint32Array(65537);
+    for (const shift of [0, 16]) {
+      count.fill(0);
+      for (let i = 0; i < n; i++) count[((vals[i] >>> shift) & 0xffff) + 1]++;
+      for (let k = 0; k < 65536; k++) count[k + 1] += count[k];
+      for (let i = 0; i < n; i++) {
+        if ((i & 0xfffff) === 0 && i) await ticker.step(base + (shift ? n : 0) + i);
+        const d = (vals[i] >>> shift) & 0xffff;
+        const j = count[d]++;
+        tv[j] = vals[i];
+        ta[j] = addrs[i];
+      }
+      [vals, tv] = [tv, vals];
+      [addrs, ta] = [ta, addrs];
+    }
+    return [vals, addrs];
+  }
+
+  function lowerBound(arr, x) {
+    let lo = 0;
+    let hi = arr.length;
+    while (lo < hi) {
+      const mid = (lo + hi) >>> 1;
+      if (arr[mid] < x) lo = mid + 1;
+      else hi = mid;
+    }
+    return lo;
+  }
+
+  async function pointerScan({ memId, target, maxLevel = 4, maxOffset = 0x1000, staticStart, staticEnd, maxResults = 10000 }) {
+    const mem = getMemory(memId);
+    target = Number(target) >>> 0;
+    maxLevel = Math.max(1, Math.min(10, maxLevel | 0));
+    maxOffset = Math.max(0, Math.min(0x100000, maxOffset | 0));
+    maxResults = Math.max(1, Math.min(200000, maxResults | 0));
+    staticStart = Number(staticStart) >>> 0;
+    staticEnd = Number(staticEnd) >>> 0;
+    if (!(staticEnd > staticStart)) fail('badRange');
+
+    return runExclusive(async () => {
+      const buf = copyBuffer(mem.buffer);
+      const size = buf.byteLength;
+      if (target >= size) fail('outOfRange');
+      const words = new Uint32Array(buf, 0, size >>> 2);
+      const n = words.length;
+      // Ponteiros apontam para dados ou heap (>= início da região estática) e são alinhados.
+      const minPtr = Math.max(4, Math.min(staticStart, 1024));
+      const ticker = new Ticker(n * 4);
+
+      let cnt = 0;
+      for (let i = 0; i < n; i++) {
+        if ((i & 0xfffff) === 0 && i) await ticker.step(i);
+        const v = words[i];
+        if (v >= minPtr && v < size && (v & 3) === 0) cnt++;
+      }
+      if (cnt > PTR_MAX_CANDIDATES) fail('tooManyPointers', cnt);
+      let vals = new Uint32Array(cnt);
+      let addrs = new Uint32Array(cnt);
+      for (let i = 0, k = 0; i < n; i++) {
+        if ((i & 0xfffff) === 0 && i) await ticker.step(n + i);
+        const v = words[i];
+        if (v >= minPtr && v < size && (v & 3) === 0) {
+          vals[k] = v;
+          addrs[k] = i << 2;
+          k++;
+        }
+      }
+      [vals, addrs] = await sortPairs(vals, addrs, ticker, 2 * n);
+
+      // Árvore de nós: cada nó é um slot (endereço) + offset até o endereço do nó pai.
+      let cap = 1 << 16;
+      let nodeAddr = new Uint32Array(cap);
+      let nodeOff = new Uint32Array(cap);
+      let nodeParent = new Int32Array(cap);
+      let nodes = 1;
+      nodeAddr[0] = target;
+      nodeParent[0] = -1;
+      const addNode = (a, off, parent) => {
+        if (nodes === cap) {
+          cap *= 2;
+          const na = new Uint32Array(cap);
+          na.set(nodeAddr);
+          nodeAddr = na;
+          const no = new Uint32Array(cap);
+          no.set(nodeOff);
+          nodeOff = no;
+          const np = new Int32Array(cap);
+          np.set(nodeParent);
+          nodeParent = np;
+        }
+        nodeAddr[nodes] = a;
+        nodeOff[nodes] = off;
+        nodeParent[nodes] = parent;
+        return nodes++;
+      };
+
+      const visited = new Uint32Array(Math.ceil(n / 32));
+      const results = [];
+      let truncated = false;
+      let frontier = [0];
+      for (let level = 1; level <= maxLevel && frontier.length && !truncated; level++) {
+        const next = [];
+        ticker.total = Math.max(1, frontier.length);
+        ticker.base = 0;
+        for (let f = 0; f < frontier.length && !truncated; f++) {
+          if ((f & 0xfff) === 0 && f) await ticker.step(f);
+          const node = frontier[f];
+          const X = nodeAddr[node];
+          const lo = X >= maxOffset ? X - maxOffset : 0;
+          for (let k = lowerBound(vals, lo); k < vals.length && vals[k] <= X; k++) {
+            const a = addrs[k];
+            if (a >= staticStart && a < staticEnd) {
+              results.push(addNode(a, X - vals[k], node));
+              if (results.length >= maxResults) {
+                truncated = true;
+                break;
+              }
+            } else if (level < maxLevel) {
+              const slot = a >>> 2;
+              const bit = 1 << (slot & 31);
+              if (visited[slot >>> 5] & bit) continue;
+              visited[slot >>> 5] |= bit;
+              next.push(addNode(a, X - vals[k], node));
+            }
+            if (nodes >= PTR_MAX_NODES) {
+              truncated = true;
+              break;
+            }
+          }
+        }
+        frontier = next;
+      }
+
+      const chains = results.map((id) => {
+        const offsets = [];
+        for (let c = id; c !== 0; c = nodeParent[c]) offsets.push(nodeOff[c]);
+        return { base: nodeAddr[id], offsets };
+      });
+      return { count: chains.length, truncated, chains };
+    });
+  }
+
+  // Filtra cadeias: mode 'addr' = ainda resolve para `addr`; 'value' = o valor no fim é `value`.
+  function pointerRescan({ memId, chains = [], mode, addr, type, value, len }) {
+    const mem = getMemory(memId);
+    let test;
+    if (mode === 'addr') {
+      const want = Number(addr) >>> 0;
+      test = (a) => a === want;
+    } else {
+      const t = getType(type);
+      if (t.str) {
+        const want = String(value ?? '');
+        test = (a) => {
+          const v = fmt(type, readRaw(mem, a, type, len));
+          return v !== null && v.replace(/\0+$/, '') === want;
+        };
+      } else {
+        const pred = buildPredicate(type, 'exact', value);
+        test = (a) => {
+          const v = readRaw(mem, a, type);
+          return v !== null && pred(v);
+        };
+      }
+    }
+    const keep = [];
+    chains.forEach((c, i) => {
+      const a = resolveAddr(mem, c.base, c.offsets);
+      if (a !== null && test(a)) keep.push(i);
+    });
+    return { keep };
+  }
+
   function listMemories() {
     discoverGlobals();
     const out = [];
@@ -1118,7 +1610,7 @@ function wasmCEEngine(cfg) {
       } catch {
         /* ignore */
       }
-      out.push({ id: m.id, size, source: m.source, shared: m.shared });
+      out.push({ id: m.id, size, source: m.source, shared: m.shared, static: memStatic.get(mem) || null });
     }
     return out;
   }
@@ -1140,6 +1632,9 @@ function wasmCEEngine(cfg) {
     readMany,
     write,
     readBytes,
+    resolveMany,
+    pointerScan,
+    pointerRescan,
     freeze,
     unfreeze,
     unfreezeAll,
@@ -1229,7 +1724,7 @@ function wasmCEEngine(cfg) {
     let nextCtx = 1;
     let scanCtx = null;
     const freezeCtx = new Map();
-    const LONG_CMDS = new Set(['firstScan', 'nextScan']);
+    const LONG_CMDS = new Set(['firstScan', 'nextScan', 'pointerScan', 'pointerRescan']);
     const WORKER_TIMEOUT = 6000;
 
     const gid = (ctx, local) => `${ctx}.${local}`;
@@ -1488,7 +1983,14 @@ function wasmCEEngine(cfg) {
       },
       nextScan: (a) => callScan('nextScan', a),
       undoScan: (a) => callScan('undoScan', a),
-      cancel: (a) => callScan('cancel', a),
+      // Cancela em todos os contextos: pode ser uma busca de valores ou de ponteiros.
+      async cancel(a) {
+        await Promise.all([...contexts.values()].filter((c) => c.alive).map((c) => c.call('cancel', a).catch(() => {})));
+        return router.status();
+      },
+      pointerScan: (a) => callMem(a.memId, 'pointerScan', a).p,
+      pointerRescan: (a) => callMem(a.memId, 'pointerRescan', a).p,
+      resolveMany: (a) => groupedByCtx('resolveMany', a),
       getResults: (a) => (scanCtx === null ? localCall('getResults', a) : getCtx(scanCtx).call('getResults', a)),
       async resetScan(a) {
         const st = await callScan('resetScan', a);
@@ -1498,28 +2000,7 @@ function wasmCEEngine(cfg) {
       read: (a) => callMem(a.memId, 'read', a).p,
       write: (a) => callMem(a.memId, 'write', a).p,
       readBytes: (a) => callMem(a.memId, 'readBytes', a).p,
-      async readMany({ items = [] }) {
-        const out = new Array(items.length).fill(null);
-        const groups = new Map();
-        items.forEach((it, i) => {
-          const { ctx, local } = parseGid(it.memId);
-          if (!groups.has(ctx)) groups.set(ctx, { idx: [], items: [] });
-          const g = groups.get(ctx);
-          g.idx.push(i);
-          g.items.push({ ...it, memId: local });
-        });
-        await Promise.all(
-          [...groups].map(async ([ctx, g]) => {
-            try {
-              const vals = await getCtx(ctx).call('readMany', { items: g.items });
-              g.idx.forEach((i, k) => (out[i] = vals[k]));
-            } catch {
-              /* ignore */
-            }
-          }),
-        );
-        return out;
-      },
+      readMany: (a) => groupedByCtx('readMany', a),
       async freeze(a) {
         const r = callMem(a.memId, 'freeze', a);
         const prev = freezeCtx.get(a.key);
@@ -1556,6 +2037,30 @@ function wasmCEEngine(cfg) {
         return all.flat();
       },
     };
+
+    // Comandos com lista de itens de memórias diferentes: separa por contexto.
+    async function groupedByCtx(cmd, { items = [] }) {
+      const out = new Array(items.length).fill(null);
+      const groups = new Map();
+      items.forEach((it, i) => {
+        const { ctx, local } = parseGid(it.memId);
+        if (!groups.has(ctx)) groups.set(ctx, { idx: [], items: [] });
+        const g = groups.get(ctx);
+        g.idx.push(i);
+        g.items.push({ ...it, memId: local });
+      });
+      await Promise.all(
+        [...groups].map(async ([ctx, g]) => {
+          try {
+            const vals = await getCtx(ctx).call(cmd, { items: g.items });
+            g.idx.forEach((i, k) => (out[i] = vals[k]));
+          } catch {
+            /* ignore */
+          }
+        }),
+      );
+      return out;
+    }
 
     G.addEventListener(EV_REQ, async (e) => {
       let msg;

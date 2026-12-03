@@ -380,6 +380,124 @@
   "err_engineTimeout": {
     "message": "引擎沒有回應，請重新載入頁面。"
   },
+  "ptrTitle": {
+    "message": "指標掃描"
+  },
+  "ptrTarget": {
+    "message": "目標位址"
+  },
+  "ptrType": {
+    "message": "數值類型"
+  },
+  "ptrMaxLevel": {
+    "message": "最大層級"
+  },
+  "ptrMaxOffset": {
+    "message": "最大偏移（十六進位）"
+  },
+  "ptrStaticStart": {
+    "message": "靜態區域起點"
+  },
+  "ptrStaticEnd": {
+    "message": "靜態區域終點"
+  },
+  "ptrStatic_heapBase": {
+    "message": "靜態區域讀取自 wasm 二進位檔（資料區段直到 __heap_base）。"
+  },
+  "ptrStatic_dataEnd": {
+    "message": "靜態區域讀取自 wasm 二進位檔（資料區段直到 __data_end）。"
+  },
+  "ptrStatic_stack": {
+    "message": "靜態區域讀取自 wasm 二進位檔（資料區段直到堆疊頂端）。"
+  },
+  "ptrStatic_estimated": {
+    "message": "靜態區域依 wasm 資料區段估算，必要時請調整。"
+  },
+  "ptrStatic_unknown": {
+    "message": "無法讀取 wasm 二進位檔（頁面可能在擴充功能之前就已載入）。請手動設定靜態區域。"
+  },
+  "ptrScan": {
+    "message": "掃描指標"
+  },
+  "ptrClear": {
+    "message": "清除"
+  },
+  "ptrInfo": {
+    "message": "$P1$ 條指標路徑",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "ptrTruncated": {
+    "message": "（已達上限）"
+  },
+  "ptrDone": {
+    "message": "$P1$ 條指標路徑，耗時 $P2$ 毫秒",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "ptrColBase": {
+    "message": "基底"
+  },
+  "ptrColOffsets": {
+    "message": "偏移"
+  },
+  "ptrColResolved": {
+    "message": "→ 位址"
+  },
+  "ptrHint": {
+    "message": "按兩下路徑即可加入位址表。重新啟動遊戲後再次找到位址並重新掃描，只有穩定的路徑會留下來。"
+  },
+  "ptrRescanAddr": {
+    "message": "指向位址"
+  },
+  "ptrRescanValue": {
+    "message": "數值為"
+  },
+  "ptrRescan": {
+    "message": "重新掃描"
+  },
+  "ptrRescanDone": {
+    "message": "保留 $P1$ / $P2$ 條路徑",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "ptrScanThis": {
+    "message": "掃描指向此位址的指標"
+  },
+  "ptrEntryTitle": {
+    "message": "指標：$P1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "err_badRange": {
+    "message": "靜態區域無效"
+  },
+  "err_tooManyPointers": {
+    "message": "指標候選過多（$P1$）。請提高靜態區域的起點。",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
   "short_i8": {
     "message": "Int8"
   },

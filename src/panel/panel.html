@@ -96,6 +96,48 @@
       </div>
     </section>
 
+    <details id="ptrSection" class="card">
+      <summary data-i18n="ptrTitle"></summary>
+      <div class="grid three">
+        <label><span data-i18n="ptrTarget"></span><input id="ptrTarget" type="text" spellcheck="false" /></label>
+        <label><span data-i18n="ptrType"></span><select id="ptrType"></select></label>
+        <label><span data-i18n="ptrMaxLevel"></span><input id="ptrLevel" type="text" value="4" /></label>
+        <label><span data-i18n="ptrMaxOffset"></span><input id="ptrOffset" type="text" value="1000" spellcheck="false" /></label>
+        <label><span data-i18n="ptrStaticStart"></span><input id="ptrStart" type="text" spellcheck="false" /></label>
+        <label><span data-i18n="ptrStaticEnd"></span><input id="ptrEnd" type="text" spellcheck="false" /></label>
+      </div>
+      <div id="ptrStaticInfo" class="muted small"></div>
+      <div class="row buttons">
+        <button id="ptrScan" class="primary" data-i18n="ptrScan"></button>
+        <button id="ptrCancel" class="danger" data-i18n="cancel" hidden></button>
+        <button id="ptrClear" data-i18n="ptrClear"></button>
+      </div>
+      <div id="ptrProgress" class="progress" hidden><div></div></div>
+      <div class="row"><span id="ptrInfo" class="muted"></span></div>
+      <div class="table-wrap ptrs">
+        <table id="ptrResults">
+          <thead>
+            <tr>
+              <th data-i18n="ptrColBase"></th>
+              <th data-i18n="ptrColOffsets"></th>
+              <th data-i18n="ptrColResolved"></th>
+              <th data-i18n="colValue"></th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div class="muted small hint" data-i18n="ptrHint"></div>
+      <div class="row add">
+        <select id="ptrRescanMode">
+          <option value="addr" data-i18n="ptrRescanAddr"></option>
+          <option value="value" data-i18n="ptrRescanValue"></option>
+        </select>
+        <input id="ptrRescanValue" type="text" spellcheck="false" />
+        <button id="ptrRescan" data-i18n="ptrRescan"></button>
+      </div>
+    </details>
+
     <details id="hexSection" class="card">
       <summary data-i18n="memViewer"></summary>
       <div class="row">

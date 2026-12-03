@@ -380,6 +380,124 @@
   "err_engineTimeout": {
     "message": "El motor no respondió. Recarga la página."
   },
+  "ptrTitle": {
+    "message": "Búsqueda de punteros"
+  },
+  "ptrTarget": {
+    "message": "Dirección objetivo"
+  },
+  "ptrType": {
+    "message": "Tipo del valor"
+  },
+  "ptrMaxLevel": {
+    "message": "Nivel máximo"
+  },
+  "ptrMaxOffset": {
+    "message": "Desplazamiento máximo (hex)"
+  },
+  "ptrStaticStart": {
+    "message": "Inicio de la región estática"
+  },
+  "ptrStaticEnd": {
+    "message": "Fin de la región estática"
+  },
+  "ptrStatic_heapBase": {
+    "message": "Región estática leída del binario wasm (segmentos de datos hasta __heap_base)."
+  },
+  "ptrStatic_dataEnd": {
+    "message": "Región estática leída del binario wasm (segmentos de datos hasta __data_end)."
+  },
+  "ptrStatic_stack": {
+    "message": "Región estática leída del binario wasm (segmentos de datos hasta la cima de la pila)."
+  },
+  "ptrStatic_estimated": {
+    "message": "Región estática estimada a partir de los segmentos de datos del wasm. Ajústala si hace falta."
+  },
+  "ptrStatic_unknown": {
+    "message": "No se pudo leer el binario wasm (la página probablemente se cargó antes que la extensión). Indica la región estática a mano."
+  },
+  "ptrScan": {
+    "message": "Buscar punteros"
+  },
+  "ptrClear": {
+    "message": "Limpiar"
+  },
+  "ptrInfo": {
+    "message": "$P1$ ruta(s) de puntero",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "ptrTruncated": {
+    "message": "(límite alcanzado)"
+  },
+  "ptrDone": {
+    "message": "$P1$ ruta(s) de puntero en $P2$ ms",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "ptrColBase": {
+    "message": "Base"
+  },
+  "ptrColOffsets": {
+    "message": "Desplazamientos"
+  },
+  "ptrColResolved": {
+    "message": "→ Dirección"
+  },
+  "ptrHint": {
+    "message": "Doble clic para añadir la ruta a la tabla. Tras reiniciar el juego, vuelve a encontrar la dirección y haz un reescaneo: solo sobreviven las rutas estables."
+  },
+  "ptrRescanAddr": {
+    "message": "Apunta a la dirección"
+  },
+  "ptrRescanValue": {
+    "message": "El valor es"
+  },
+  "ptrRescan": {
+    "message": "Reescanear"
+  },
+  "ptrRescanDone": {
+    "message": "$P1$ de $P2$ ruta(s) conservada(s)",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "ptrScanThis": {
+    "message": "Buscar punteros a esta dirección"
+  },
+  "ptrEntryTitle": {
+    "message": "Puntero: $P1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "err_badRange": {
+    "message": "Región estática no válida"
+  },
+  "err_tooManyPointers": {
+    "message": "Demasiados candidatos a puntero ($P1$). Sube el inicio de la región estática.",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
   "short_i8": {
     "message": "Int8"
   },

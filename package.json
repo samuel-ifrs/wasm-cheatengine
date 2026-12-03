@@ -1,8 +1,8 @@
 {
   "name": "wasm-cheat-engine",
-  "version": "0.2.0",
+  "version": "1.0.0",
   "private": true,
-  "description": "Extens\u00e3o do Chrome que funciona como um Cheat Engine para mem\u00f3ria WebAssembly.",
+  "description": "Extensão do Chrome que funciona como um Cheat Engine para memória WebAssembly.",
   "license": "MIT",
   "type": "module",
   "engines": {

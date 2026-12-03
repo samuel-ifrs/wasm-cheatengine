@@ -380,6 +380,124 @@
   "err_engineTimeout": {
     "message": "エンジンが応答しません。ページを再読み込みしてください。"
   },
+  "ptrTitle": {
+    "message": "ポインタ検索"
+  },
+  "ptrTarget": {
+    "message": "対象アドレス"
+  },
+  "ptrType": {
+    "message": "値の型"
+  },
+  "ptrMaxLevel": {
+    "message": "最大レベル"
+  },
+  "ptrMaxOffset": {
+    "message": "最大オフセット（16 進数）"
+  },
+  "ptrStaticStart": {
+    "message": "静的領域の開始"
+  },
+  "ptrStaticEnd": {
+    "message": "静的領域の終了"
+  },
+  "ptrStatic_heapBase": {
+    "message": "wasm バイナリから読み取った静的領域（データセグメントから __heap_base まで）。"
+  },
+  "ptrStatic_dataEnd": {
+    "message": "wasm バイナリから読み取った静的領域（データセグメントから __data_end まで）。"
+  },
+  "ptrStatic_stack": {
+    "message": "wasm バイナリから読み取った静的領域（データセグメントからスタックの先頭まで）。"
+  },
+  "ptrStatic_estimated": {
+    "message": "wasm のデータセグメントから推定した静的領域です。必要に応じて調整してください。"
+  },
+  "ptrStatic_unknown": {
+    "message": "wasm バイナリを読み取れませんでした（拡張機能より先にページが読み込まれた可能性があります）。静的領域を手動で指定してください。"
+  },
+  "ptrScan": {
+    "message": "ポインタを検索"
+  },
+  "ptrClear": {
+    "message": "クリア"
+  },
+  "ptrInfo": {
+    "message": "ポインタ経路 $P1$ 件",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "ptrTruncated": {
+    "message": "（上限に到達）"
+  },
+  "ptrDone": {
+    "message": "ポインタ経路 $P1$ 件（$P2$ ミリ秒）",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "ptrColBase": {
+    "message": "ベース"
+  },
+  "ptrColOffsets": {
+    "message": "オフセット"
+  },
+  "ptrColResolved": {
+    "message": "→ アドレス"
+  },
+  "ptrHint": {
+    "message": "ダブルクリックで経路を表に追加します。ゲームを再起動したらアドレスを見つけ直して再検索すると、安定した経路だけが残ります。"
+  },
+  "ptrRescanAddr": {
+    "message": "指すアドレス"
+  },
+  "ptrRescanValue": {
+    "message": "値が一致"
+  },
+  "ptrRescan": {
+    "message": "再検索"
+  },
+  "ptrRescanDone": {
+    "message": "$P2$ 件中 $P1$ 件を保持",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "ptrScanThis": {
+    "message": "このアドレスへのポインタを検索"
+  },
+  "ptrEntryTitle": {
+    "message": "ポインタ: $P1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "err_badRange": {
+    "message": "静的領域が無効です"
+  },
+  "err_tooManyPointers": {
+    "message": "ポインタ候補が多すぎます（$P1$）。静的領域の開始を大きくしてください。",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
   "short_i8": {
     "message": "Int8"
   },

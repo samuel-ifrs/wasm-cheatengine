@@ -380,6 +380,124 @@
   "err_engineTimeout": {
     "message": "Die Engine hat nicht geantwortet. Lade die Seite neu."
   },
+  "ptrTitle": {
+    "message": "Pointer-Suche"
+  },
+  "ptrTarget": {
+    "message": "Zieladresse"
+  },
+  "ptrType": {
+    "message": "Werttyp"
+  },
+  "ptrMaxLevel": {
+    "message": "Max. Ebene"
+  },
+  "ptrMaxOffset": {
+    "message": "Max. Offset (hex)"
+  },
+  "ptrStaticStart": {
+    "message": "Beginn des statischen Bereichs"
+  },
+  "ptrStaticEnd": {
+    "message": "Ende des statischen Bereichs"
+  },
+  "ptrStatic_heapBase": {
+    "message": "Statischer Bereich aus der Wasm-Binärdatei gelesen (Datensegmente bis __heap_base)."
+  },
+  "ptrStatic_dataEnd": {
+    "message": "Statischer Bereich aus der Wasm-Binärdatei gelesen (Datensegmente bis __data_end)."
+  },
+  "ptrStatic_stack": {
+    "message": "Statischer Bereich aus der Wasm-Binärdatei gelesen (Datensegmente bis zum Stack-Anfang)."
+  },
+  "ptrStatic_estimated": {
+    "message": "Statischer Bereich aus den Wasm-Datensegmenten geschätzt. Bei Bedarf anpassen."
+  },
+  "ptrStatic_unknown": {
+    "message": "Die Wasm-Binärdatei konnte nicht gelesen werden (die Seite wurde wohl vor der Erweiterung geladen). Gib den statischen Bereich von Hand ein."
+  },
+  "ptrScan": {
+    "message": "Pointer suchen"
+  },
+  "ptrClear": {
+    "message": "Leeren"
+  },
+  "ptrInfo": {
+    "message": "$P1$ Pointer-Pfad(e)",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "ptrTruncated": {
+    "message": "(Limit erreicht)"
+  },
+  "ptrDone": {
+    "message": "$P1$ Pointer-Pfad(e) in $P2$ ms",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "ptrColBase": {
+    "message": "Basis"
+  },
+  "ptrColOffsets": {
+    "message": "Offsets"
+  },
+  "ptrColResolved": {
+    "message": "→ Adresse"
+  },
+  "ptrHint": {
+    "message": "Doppelklick fügt den Pfad zur Tabelle hinzu. Nach einem Neustart des Spiels die Adresse erneut finden und neu scannen: nur stabile Pfade bleiben übrig."
+  },
+  "ptrRescanAddr": {
+    "message": "Zeigt auf Adresse"
+  },
+  "ptrRescanValue": {
+    "message": "Wert ist"
+  },
+  "ptrRescan": {
+    "message": "Neu scannen"
+  },
+  "ptrRescanDone": {
+    "message": "$P1$ von $P2$ Pfad(en) behalten",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "ptrScanThis": {
+    "message": "Pointer-Suche für diese Adresse"
+  },
+  "ptrEntryTitle": {
+    "message": "Pointer: $P1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "err_badRange": {
+    "message": "Ungültiger statischer Bereich"
+  },
+  "err_tooManyPointers": {
+    "message": "Zu viele Pointer-Kandidaten ($P1$). Erhöhe den Beginn des statischen Bereichs.",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
   "short_i8": {
     "message": "Int8"
   },

@@ -380,6 +380,124 @@
   "err_engineTimeout": {
     "message": "引擎没有响应，请重新加载页面。"
   },
+  "ptrTitle": {
+    "message": "指针扫描"
+  },
+  "ptrTarget": {
+    "message": "目标地址"
+  },
+  "ptrType": {
+    "message": "数值类型"
+  },
+  "ptrMaxLevel": {
+    "message": "最大层级"
+  },
+  "ptrMaxOffset": {
+    "message": "最大偏移（十六进制）"
+  },
+  "ptrStaticStart": {
+    "message": "静态区域起点"
+  },
+  "ptrStaticEnd": {
+    "message": "静态区域终点"
+  },
+  "ptrStatic_heapBase": {
+    "message": "静态区域读取自 wasm 二进制（数据段直到 __heap_base）。"
+  },
+  "ptrStatic_dataEnd": {
+    "message": "静态区域读取自 wasm 二进制（数据段直到 __data_end）。"
+  },
+  "ptrStatic_stack": {
+    "message": "静态区域读取自 wasm 二进制（数据段直到栈顶）。"
+  },
+  "ptrStatic_estimated": {
+    "message": "静态区域根据 wasm 数据段估算，必要时请调整。"
+  },
+  "ptrStatic_unknown": {
+    "message": "无法读取 wasm 二进制（页面可能在扩展之前就已加载）。请手动设置静态区域。"
+  },
+  "ptrScan": {
+    "message": "扫描指针"
+  },
+  "ptrClear": {
+    "message": "清空"
+  },
+  "ptrInfo": {
+    "message": "$P1$ 条指针路径",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "ptrTruncated": {
+    "message": "（已达上限）"
+  },
+  "ptrDone": {
+    "message": "$P1$ 条指针路径，用时 $P2$ 毫秒",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "ptrColBase": {
+    "message": "基址"
+  },
+  "ptrColOffsets": {
+    "message": "偏移"
+  },
+  "ptrColResolved": {
+    "message": "→ 地址"
+  },
+  "ptrHint": {
+    "message": "双击路径即可加入地址表。重启游戏后重新找到地址并再次扫描，只有稳定的路径会保留下来。"
+  },
+  "ptrRescanAddr": {
+    "message": "指向地址"
+  },
+  "ptrRescanValue": {
+    "message": "数值为"
+  },
+  "ptrRescan": {
+    "message": "重新扫描"
+  },
+  "ptrRescanDone": {
+    "message": "保留 $P1$ / $P2$ 条路径",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "ptrScanThis": {
+    "message": "扫描指向此地址的指针"
+  },
+  "ptrEntryTitle": {
+    "message": "指针：$P1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "err_badRange": {
+    "message": "静态区域无效"
+  },
+  "err_tooManyPointers": {
+    "message": "指针候选过多（$P1$）。请提高静态区域的起点。",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
   "short_i8": {
     "message": "Int8"
   },

@@ -380,6 +380,124 @@
   "err_engineTimeout": {
     "message": "Движок не ответил. Перезагрузите страницу."
   },
+  "ptrTitle": {
+    "message": "Поиск указателей"
+  },
+  "ptrTarget": {
+    "message": "Целевой адрес"
+  },
+  "ptrType": {
+    "message": "Тип значения"
+  },
+  "ptrMaxLevel": {
+    "message": "Макс. уровень"
+  },
+  "ptrMaxOffset": {
+    "message": "Макс. смещение (hex)"
+  },
+  "ptrStaticStart": {
+    "message": "Начало статической области"
+  },
+  "ptrStaticEnd": {
+    "message": "Конец статической области"
+  },
+  "ptrStatic_heapBase": {
+    "message": "Статическая область прочитана из бинарника wasm (сегменты данных до __heap_base)."
+  },
+  "ptrStatic_dataEnd": {
+    "message": "Статическая область прочитана из бинарника wasm (сегменты данных до __data_end)."
+  },
+  "ptrStatic_stack": {
+    "message": "Статическая область прочитана из бинарника wasm (сегменты данных до вершины стека)."
+  },
+  "ptrStatic_estimated": {
+    "message": "Статическая область оценена по сегментам данных wasm. При необходимости поправьте."
+  },
+  "ptrStatic_unknown": {
+    "message": "Не удалось прочитать бинарник wasm (вероятно, страница загрузилась раньше расширения). Укажите статическую область вручную."
+  },
+  "ptrScan": {
+    "message": "Искать указатели"
+  },
+  "ptrClear": {
+    "message": "Очистить"
+  },
+  "ptrInfo": {
+    "message": "Цепочек указателей: $P1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "ptrTruncated": {
+    "message": "(достигнут предел)"
+  },
+  "ptrDone": {
+    "message": "Цепочек указателей: $P1$ за $P2$ мс",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "ptrColBase": {
+    "message": "База"
+  },
+  "ptrColOffsets": {
+    "message": "Смещения"
+  },
+  "ptrColResolved": {
+    "message": "→ Адрес"
+  },
+  "ptrHint": {
+    "message": "Двойной щелчок добавляет цепочку в таблицу. После перезапуска игры найдите адрес снова и выполните повторный поиск: останутся только стабильные цепочки."
+  },
+  "ptrRescanAddr": {
+    "message": "Указывает на адрес"
+  },
+  "ptrRescanValue": {
+    "message": "Значение равно"
+  },
+  "ptrRescan": {
+    "message": "Повторный поиск"
+  },
+  "ptrRescanDone": {
+    "message": "Оставлено цепочек: $P1$ из $P2$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "ptrScanThis": {
+    "message": "Искать указатели на этот адрес"
+  },
+  "ptrEntryTitle": {
+    "message": "Указатель: $P1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "err_badRange": {
+    "message": "Неверная статическая область"
+  },
+  "err_tooManyPointers": {
+    "message": "Слишком много кандидатов в указатели ($P1$). Увеличьте начало статической области.",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
   "short_i8": {
     "message": "Int8"
   },

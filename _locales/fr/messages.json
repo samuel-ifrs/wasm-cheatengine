@@ -380,6 +380,124 @@
   "err_engineTimeout": {
     "message": "Le moteur n’a pas répondu. Rechargez la page."
   },
+  "ptrTitle": {
+    "message": "Recherche de pointeurs"
+  },
+  "ptrTarget": {
+    "message": "Adresse cible"
+  },
+  "ptrType": {
+    "message": "Type de valeur"
+  },
+  "ptrMaxLevel": {
+    "message": "Niveau max."
+  },
+  "ptrMaxOffset": {
+    "message": "Décalage max. (hex)"
+  },
+  "ptrStaticStart": {
+    "message": "Début de la région statique"
+  },
+  "ptrStaticEnd": {
+    "message": "Fin de la région statique"
+  },
+  "ptrStatic_heapBase": {
+    "message": "Région statique lue dans le binaire wasm (segments de données jusqu’à __heap_base)."
+  },
+  "ptrStatic_dataEnd": {
+    "message": "Région statique lue dans le binaire wasm (segments de données jusqu’à __data_end)."
+  },
+  "ptrStatic_stack": {
+    "message": "Région statique lue dans le binaire wasm (segments de données jusqu’au sommet de la pile)."
+  },
+  "ptrStatic_estimated": {
+    "message": "Région statique estimée à partir des segments de données wasm. Ajustez-la si besoin."
+  },
+  "ptrStatic_unknown": {
+    "message": "Impossible de lire le binaire wasm (la page a sans doute été chargée avant l’extension). Saisissez la région statique à la main."
+  },
+  "ptrScan": {
+    "message": "Chercher les pointeurs"
+  },
+  "ptrClear": {
+    "message": "Effacer"
+  },
+  "ptrInfo": {
+    "message": "$P1$ chemin(s) de pointeur",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "ptrTruncated": {
+    "message": "(limite atteinte)"
+  },
+  "ptrDone": {
+    "message": "$P1$ chemin(s) de pointeur en $P2$ ms",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "ptrColBase": {
+    "message": "Base"
+  },
+  "ptrColOffsets": {
+    "message": "Décalages"
+  },
+  "ptrColResolved": {
+    "message": "→ Adresse"
+  },
+  "ptrHint": {
+    "message": "Double-cliquez sur un chemin pour l’ajouter à la table. Après avoir relancé le jeu, retrouvez l’adresse et relancez la recherche : seuls les chemins stables restent."
+  },
+  "ptrRescanAddr": {
+    "message": "Pointe vers l’adresse"
+  },
+  "ptrRescanValue": {
+    "message": "La valeur est"
+  },
+  "ptrRescan": {
+    "message": "Refiltrer"
+  },
+  "ptrRescanDone": {
+    "message": "$P1$ chemin(s) sur $P2$ conservé(s)",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "ptrScanThis": {
+    "message": "Chercher les pointeurs vers cette adresse"
+  },
+  "ptrEntryTitle": {
+    "message": "Pointeur : $P1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "err_badRange": {
+    "message": "Région statique invalide"
+  },
+  "err_tooManyPointers": {
+    "message": "Trop de pointeurs candidats ($P1$). Augmentez le début de la région statique.",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
   "short_i8": {
     "message": "Int8"
   },

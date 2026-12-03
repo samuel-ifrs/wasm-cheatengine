@@ -141,11 +141,16 @@ npm test         # engine tests
 npm run build    # generates _locales/ and dist/*.zip + dist/*.crx
 ```
 
-Translations live in `scripts/i18n.mjs`, which generates `_locales/`. The build signs the `.crx` with `key.pem` (or the path in `CRX_KEY`) and creates a new key if none exists. **Keep `key.pem` safe**: the extension ID is derived from it, and it must never be committed (it's already in `.gitignore`).
+Translations live in `scripts/i18n.mjs`, which generates `_locales/`. The build signs the `.crx` with `~/.wasm-cheat-engine/key.pem` (or the path in `CRX_KEY`) and creates a new key if none exists. The key must live **outside** the extension folder (Chrome complains about `.pem` files in it). **Keep it safe**: the extension ID is derived from it.
 
 Manual test pages (`python3 -m http.server -d test 8000`):
 - `test/index.html`: wasm on the page itself
 - `test/worker.html`: wasm inside a Web Worker (`?module` for a module worker)
+- `test/worker-csp.html`: same, with a CSP that forbids `blob:` workers (the game must keep working)
+
+### License
+
+[MIT](LICENSE): use, modify and redistribute it freely, including commercially, as long as you keep the copyright notice (credit to the author) in copies and derived works.
 
 ### Disclaimer
 
@@ -279,11 +284,16 @@ npm test         # testes do engine
 npm run build    # gera _locales/ e dist/*.zip + dist/*.crx
 ```
 
-As traduções ficam em `scripts/i18n.mjs`, que gera a pasta `_locales/`. O build assina o `.crx` com `key.pem` (ou o caminho em `CRX_KEY`) e gera uma chave nova se ela não existir. **Guarde a `key.pem`**: o ID da extensão é derivado dela, e ela nunca deve ir para o repositório (já está no `.gitignore`).
+As traduções ficam em `scripts/i18n.mjs`, que gera a pasta `_locales/`. O build assina o `.crx` com `~/.wasm-cheat-engine/key.pem` (ou o caminho em `CRX_KEY`) e gera uma chave nova se ela não existir. A chave precisa ficar **fora** da pasta da extensão (o Chrome reclama de arquivos `.pem` lá dentro). **Guarde essa chave**: o ID da extensão é derivado dela.
 
 Páginas para teste manual (`python3 -m http.server -d test 8000`):
 - `test/index.html`: wasm na própria página
 - `test/worker.html`: wasm dentro de um Web Worker (`?module` para worker do tipo module)
+- `test/worker-csp.html`: o mesmo, com um CSP que proíbe workers `blob:` (o jogo tem que continuar funcionando)
+
+### Licença
+
+[MIT](LICENSE): pode usar, modificar e redistribuir à vontade, inclusive para fins comerciais, desde que mantenha o aviso de copyright (o crédito ao autor) nas cópias e nos trabalhos derivados.
 
 ### Aviso
 

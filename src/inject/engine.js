@@ -1216,6 +1216,7 @@ function wasmCEEngine(cfg) {
         /* ignore */
       }
     });
+    _postToParent({ __wasmce: 'ready' });
   }
 
   // ---------------------------------------------------------------------------
@@ -1256,7 +1257,7 @@ function wasmCEEngine(cfg) {
       return mapStatus(await getCtx(scanCtx).call(cmd, args), scanCtx);
     };
 
-    function attachWorker(worker, url) {
+    function attachWorker(worker, url, onReady) {
       const ctxId = nextCtx++;
       const pending = new Map();
       let seq = 0;
@@ -1291,8 +1292,12 @@ function wasmCEEngine(cfg) {
       };
       worker.addEventListener('message', (e) => {
         const d = e.data;
-        if (!d || (d.__wasmce !== 'res' && d.__wasmce !== 'evt')) return;
+        if (!d || (d.__wasmce !== 'res' && d.__wasmce !== 'evt' && d.__wasmce !== 'ready')) return;
         e.stopImmediatePropagation();
+        if (d.__wasmce === 'ready') {
+          onReady();
+          return;
+        }
         if (d.__wasmce === 'evt') {
           if (d.event && d.event.type) emit(d.event.type, d.event);
           return;
@@ -1306,12 +1311,24 @@ function wasmCEEngine(cfg) {
       });
       workerCtx.set(worker, ctxId);
       contexts.set(ctxId, ctx);
+      return ctx;
     }
 
     const workerCtx = new WeakMap();
+    const pendingWorkers = new Set();
+    let blobBlocked = false;
+    const cloneWorkerEvent = (e) => {
+      if (e.type !== 'error') return new MessageEvent(e.type, { data: e.data, ports: e.ports ? [...e.ports] : [] });
+      if (G.ErrorEvent && e instanceof G.ErrorEvent) {
+        const { message, filename, lineno, colno, error } = e;
+        return new ErrorEvent('error', { message, filename, lineno, colno, error, cancelable: true });
+      }
+      return new Event('error', { cancelable: true });
+    };
     const OrigWorker = G.Worker;
     const workerPost = typeof OrigWorker === 'function' ? OrigWorker.prototype.postMessage : null;
     if (typeof OrigWorker === 'function' && typeof Blob === 'function' && G.URL && URL.createObjectURL) {
+      const origTerminate = OrigWorker.prototype.terminate;
       const engineSrc = `(${wasmCEEngine.toString()})`;
       const makeBlobUrl = (src, type) => URL.createObjectURL(new Blob([src], { type }));
 
@@ -1324,8 +1341,9 @@ function wasmCEEngine(cfg) {
           } catch {
             /* ignore */
           }
-          // data:/blob: e afins não dá para reembrulhar com segurança.
-          if (!abs || !/^https?:/i.test(abs)) return Reflect.construct(target, args, newTarget);
+          // data:/blob: e afins não dá para reembrulhar com segurança; e se o CSP da
+          // página já bloqueou um worker blob:, nem tenta de novo.
+          if (!abs || !/^https?:/i.test(abs) || blobBlocked) return Reflect.construct(target, args, newTarget);
 
           const conf = JSON.stringify({ mode: 'worker', origUrl: abs });
           let wrapped;
@@ -1340,15 +1358,74 @@ function wasmCEEngine(cfg) {
           try {
             w = Reflect.construct(target, [wrapped, ...args.slice(1)], newTarget);
           } catch {
-            // CSP bloqueando blob: — segue sem instrumentar.
+            blobBlocked = true;
             return Reflect.construct(target, args, newTarget);
           }
-          attachWorker(w, abs);
+
+          // O CSP (worker-src sem blob:) não lança exceção: o worker só falha depois,
+          // de forma assíncrona. Até o engine do worker avisar "ready", as mensagens
+          // da página ficam num buffer. Se o carregamento falhar, cria o worker
+          // original sem instrumentação, atrás do mesmo objeto que a página recebeu.
+          const queue = [];
+          let mode = 'pending';
+          let plain = null;
+          const ctx = attachWorker(w, abs, () => settle('ready'));
+          const settle = (m) => {
+            if (mode !== 'pending') return;
+            mode = m;
+            pendingWorkers.delete(settle);
+            if (m === 'ready') {
+              delete w.postMessage;
+              for (const a of queue) workerPost.apply(w, a);
+            } else {
+              blobBlocked = true;
+              ctx.alive = false;
+              try {
+                origTerminate.call(w);
+              } catch {
+                /* ignore */
+              }
+              plain = Reflect.construct(target, args, target);
+              for (const type of ['message', 'messageerror', 'error']) {
+                plain.addEventListener(type, (e) => w.dispatchEvent(cloneWorkerEvent(e)));
+              }
+              w.postMessage = (...a) => plain.postMessage(...a);
+              w.terminate = () => plain.terminate();
+              for (const a of queue) plain.postMessage(...a);
+              emit('memories');
+            }
+            queue.length = 0;
+          };
+          pendingWorkers.add(settle);
+          w.postMessage = function (...a) {
+            if (mode === 'pending') queue.push(a);
+            else if (plain) plain.postMessage(...a);
+            else workerPost.apply(w, a);
+          };
+          // Erro nativo (isTrusted) antes do "ready" = o worker blob não carregou. Depois do
+          // fallback, erros nativos ainda vêm do worker blob morto; os do worker original
+          // são reenviados como eventos sintéticos e passam direto.
+          w.addEventListener('error', (e) => {
+            if (mode === 'ready' || !e.isTrusted) return;
+            e.stopImmediatePropagation();
+            e.preventDefault();
+            settle('fallback');
+          });
           return w;
         },
       });
 
-      const origTerminate = OrigWorker.prototype.terminate;
+      G.addEventListener(
+        'securitypolicyviolation',
+        (e) => {
+          if (!/^blob/i.test(String(e.blockedURI || ''))) return;
+          if (!/worker-src|script-src|child-src|default-src/.test(String(e.effectiveDirective || e.violatedDirective || ''))) return;
+          blobBlocked = true;
+          for (const settle of [...pendingWorkers]) settle('fallback');
+        },
+        true,
+      );
+
       OrigWorker.prototype.terminate = function (...a) {
         const id = workerCtx.get(this);
         if (id != null) {

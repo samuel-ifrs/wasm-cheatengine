@@ -4,6 +4,7 @@ const wasmUrl = new URL('game.wasm', self.location.href).href;
 let mem = null;
 
 self.onmessage = (e) => {
+  if (e.data === 'ping') return self.postMessage({ pong: true });
   if (!mem) return;
   const dv = new DataView(mem.buffer);
   if (e.data === 'earn') dv.setInt32(0x100, dv.getInt32(0x100, true) + 10, true);

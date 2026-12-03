@@ -3,11 +3,13 @@
 //   wasm-cheat-engine-<versão>.crx  -> pacote CRX3 assinado
 //
 // Sem dependências: zip e CRX3 (protobuf + assinatura RSA-SHA256) escritos à mão.
-// Chave de assinatura: $CRX_KEY ou ./key.pem. Se não existir, é gerada uma nova.
+// Chave de assinatura: $CRX_KEY ou ~/.wasm-cheat-engine/key.pem (fora do projeto: o Chrome
+// reclama de chaves .pem dentro da pasta da extensão). Se não existir, é gerada uma nova.
 // Guarde a key.pem: o ID da extensão é derivado dela.
 import { createHash, createPrivateKey, createPublicKey, generateKeyPairSync, sign } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
-import { dirname, join, relative, resolve } from 'node:path';
+import { homedir } from 'node:os';
+import { dirname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { crc32, deflateRawSync } from 'node:zlib';
 import './i18n.mjs'; // gera _locales/ antes de empacotar
@@ -115,11 +117,16 @@ function varint(n) {
 const pbBytes = (field, buf) => Buffer.concat([varint(field * 8 + 2), varint(buf.length), buf]);
 
 function loadKey() {
-  const keyPath = process.env.CRX_KEY ? resolve(process.env.CRX_KEY) : join(ROOT, 'key.pem');
+  const keyPath = process.env.CRX_KEY ? resolve(process.env.CRX_KEY) : join(homedir(), '.wasm-cheat-engine', 'key.pem');
+  if (keyPath.startsWith(ROOT + sep)) {
+    console.error(`x A chave ${keyPath} está dentro da pasta da extensão. Mova para fora do projeto.`);
+    process.exit(1);
+  }
   if (!existsSync(keyPath)) {
+    mkdirSync(dirname(keyPath), { recursive: true });
     const { privateKey } = generateKeyPairSync('rsa', { modulusLength: 2048 });
     writeFileSync(keyPath, privateKey.export({ type: 'pkcs8', format: 'pem' }), { mode: 0o600 });
-    console.warn(`! Chave nova gerada em ${relative(ROOT, keyPath) || keyPath}. Guarde-a: o ID da extensão depende dela.`);
+    console.warn(`! Chave nova gerada em ${keyPath}. Guarde-a: o ID da extensão depende dela.`);
   }
   return createPrivateKey(readFileSync(keyPath));
 }

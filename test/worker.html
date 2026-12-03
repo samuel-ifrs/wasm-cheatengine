@@ -17,10 +17,14 @@
     <button id="earn">+10 ouro</button>
     <button id="hit">Levar dano</button>
     <div id="ext" class="muted"></div>
+    <div id="pong" class="muted"></div>
     <script>
       const type = location.search.includes('module') ? 'module' : 'classic';
       const worker = new Worker('worker-game.js', { type });
+      worker.postMessage('ping'); // logo após criar: testa o buffer de mensagens
+      worker.onerror = (e) => (document.getElementById('ext').textContent += ' worker error!');
       worker.onmessage = (e) => {
+        if (e.data.pong) return void (document.getElementById('pong').textContent = 'pong ok');
         document.getElementById('gold').textContent = e.data.gold;
         document.getElementById('hp').textContent = e.data.hp.toFixed(2);
       };

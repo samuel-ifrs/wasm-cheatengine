@@ -5,7 +5,7 @@
 <h1 align="center">Wasm Cheat Engine</h1>
 
 <p align="center">
-  <b><a href="https://devsa.com.br/wasm-cheat-engine/">Website</a></b> · <b><a href="#english">English</a></b> · <b><a href="#português">Português</a></b>
+  <b><a href="https://wce.devsa.com.br/">Website</a></b> · <b><a href="#english">English</a></b> · <b><a href="#português">Português</a></b>
 </p>
 
 > 🌐 The extension is available in **English, Português (Brasil), Español, Deutsch, Français, Italiano, Русский, 日本語, 简体中文 and 繁體中文**, following your browser language (English is the fallback).

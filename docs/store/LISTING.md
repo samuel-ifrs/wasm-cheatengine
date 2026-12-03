@@ -15,7 +15,7 @@ Upload `dist/wasm-cheat-engine-<version>.zip` (`npm run build`). The name and th
 - **Marquee (1400×560):** `docs/store/marquee-1400x560.png`
 - **Small promo tile (440×280):** `docs/store/promo-small-440x280.png`
 - **Official URL:** https://devsa.com.br (after verifying the domain in Google Search Console)
-- **Homepage URL:** https://devsa.com.br/wasm-cheat-engine/
+- **Homepage URL:** https://wce.devsa.com.br/
 - **Support URL:** https://github.com/samuel-ifrs/wasm-cheatengine/issues
 
 ### Description (English)
@@ -128,7 +128,7 @@ All code ships in the package. The script injected into the game's Web Workers i
 ### Privacy policy URL
 
 ```
-https://devsa.com.br/wasm-cheat-engine/privacy.html
+https://wce.devsa.com.br/privacy.html
 ```
 
 ## Distribution

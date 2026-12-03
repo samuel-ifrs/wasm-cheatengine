@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>Wasm Cheat Engine</title>
+    <link rel="stylesheet" href="panel.css" />
+  </head>
+  <body>
+    <!--
+      Textos traduzidos via chrome.i18n (_locales/*/messages.json):
+      data-i18n -> textContent, data-i18n-title -> title, data-i18n-placeholder -> placeholder
+    -->
+    <header class="bar">
+      <select id="target" data-i18n-title="targetTitle"></select>
+      <button id="refreshTargets" class="icon" data-i18n-title="refreshTitle">⟳</button>
+    </header>
+    <div id="msg" class="msg" hidden></div>
+
+    <section class="card">
+      <div class="grid">
+        <label><span data-i18n="labelType"></span>
+          <select id="type"></select>
+        </label>
+        <label><span data-i18n="labelScan"></span>
+          <select id="mode"></select>
+        </label>
+      </div>
+      <div class="grid values">
+        <input id="value" type="text" autocomplete="off" spellcheck="false" />
+        <input id="value2" type="text" data-i18n-placeholder="phTo" autocomplete="off" spellcheck="false" hidden />
+      </div>
+      <div class="row">
+        <label class="check" data-i18n-title="alignedTitle"><input id="aligned" type="checkbox" checked /> <span data-i18n="aligned"></span></label>
+        <label class="check" id="ciWrap" hidden><input id="caseInsensitive" type="checkbox" /> <span data-i18n="caseInsensitive"></span></label>
+        <span class="spacer"></span>
+        <span id="scanInfo" class="muted"></span>
+      </div>
+      <div class="row buttons">
+        <button id="firstScan" class="primary" data-i18n="firstScan"></button>
+        <button id="nextScan" class="primary" data-i18n="nextScan" hidden></button>
+        <button id="undoScan" data-i18n="undo" data-i18n-title="undoTitle" hidden></button>
+        <button id="resetScan" data-i18n="newScan" hidden></button>
+        <button id="cancelScan" class="danger" data-i18n="cancel" hidden></button>
+      </div>
+      <div id="progress" class="progress" hidden><div></div></div>
+
+      <div class="table-wrap results">
+        <table id="results">
+          <thead>
+            <tr>
+              <th data-i18n="colAddress"></th>
+              <th data-i18n="colType"></th>
+              <th data-i18n="colValue"></th>
+              <th data-i18n="colPrevious"></th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div class="row">
+        <span class="muted small" data-i18n="resultsHint"></span>
+        <span class="spacer"></span>
+        <button id="addSelected" data-i18n="addSelected" disabled></button>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="row">
+        <h2 data-i18n="tableTitle"></h2>
+        <span class="spacer"></span>
+        <button id="exportTable" class="small" data-i18n="export" data-i18n-title="exportTitle"></button>
+        <button id="importTable" class="small" data-i18n="import" data-i18n-title="importTitle"></button>
+        <input id="importFile" type="file" accept="application/json,.json" hidden />
+      </div>
+      <div class="table-wrap cheats">
+        <table id="cheats">
+          <thead>
+            <tr>
+              <th data-i18n-title="freezeTitle">❄</th>
+              <th data-i18n="colDescription"></th>
+              <th data-i18n="colAddress"></th>
+              <th data-i18n="colType"></th>
+              <th data-i18n="colValue"></th>
+              <th data-i18n-title="msTitle">ms</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div id="cheatsEmpty" class="muted small empty" data-i18n="tableEmpty"></div>
+      <div class="row add">
+        <input id="manualAddr" type="text" data-i18n-placeholder="phManualAddr" spellcheck="false" />
+        <select id="manualType"></select>
+        <button id="manualAdd" data-i18n="add"></button>
+      </div>
+    </section>
+
+    <details id="ptrSection" class="card">
+      <summary data-i18n="ptrTitle"></summary>
+      <div class="grid three">
+        <label><span data-i18n="ptrTarget"></span><input id="ptrTarget" type="text" spellcheck="false" /></label>
+        <label><span data-i18n="ptrType"></span><select id="ptrType"></select></label>
+        <label><span data-i18n="ptrMaxLevel"></span><input id="ptrLevel" type="text" value="4" /></label>
+        <label><span data-i18n="ptrMaxOffset"></span><input id="ptrOffset" type="text" value="1000" spellcheck="false" /></label>
+        <label><span data-i18n="ptrStaticStart"></span><input id="ptrStart" type="text" spellcheck="false" /></label>
+        <label><span data-i18n="ptrStaticEnd"></span><input id="ptrEnd" type="text" spellcheck="false" /></label>
+      </div>
+      <div id="ptrStaticInfo" class="muted small"></div>
+      <div class="row buttons">
+        <button id="ptrScan" class="primary" data-i18n="ptrScan"></button>
+        <button id="ptrCancel" class="danger" data-i18n="cancel" hidden></button>
+        <button id="ptrClear" data-i18n="ptrClear"></button>
+      </div>
+      <div id="ptrProgress" class="progress" hidden><div></div></div>
+      <div class="row"><span id="ptrInfo" class="muted"></span></div>
+      <div class="table-wrap ptrs">
+        <table id="ptrResults">
+          <thead>
+            <tr>
+              <th data-i18n="ptrColBase"></th>
+              <th data-i18n="ptrColOffsets"></th>
+              <th data-i18n="ptrColResolved"></th>
+              <th data-i18n="colValue"></th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div class="muted small hint" data-i18n="ptrHint"></div>
+      <div class="row add">
+        <select id="ptrRescanMode">
+          <option value="addr" data-i18n="ptrRescanAddr"></option>
+          <option value="value" data-i18n="ptrRescanValue"></option>
+        </select>
+        <input id="ptrRescanValue" type="text" spellcheck="false" />
+        <button id="ptrRescan" data-i18n="ptrRescan"></button>
+      </div>
+    </details>
+
+    <details id="hexSection" class="card">
+      <summary data-i18n="memViewer"></summary>
+      <div class="row">
+        <button id="hexPrev" class="small">◀</button>
+        <input id="hexAddr" type="text" value="0" spellcheck="false" />
+        <button id="hexNext" class="small">▶</button>
+        <span class="spacer"></span>
+        <span id="hexSize" class="muted small"></span>
+      </div>
+      <div id="hex" class="hex"></div>
+    </details>
+
+    <script src="panel.js"></script>
+  </body>
+</html>

@@ -1,0 +1,537 @@
+{
+  "extName": {
+    "message": "Wasm Cheat Engine",
+    "description": "Extension name"
+  },
+  "extDescription": {
+    "message": "在網頁遊戲的 WebAssembly 記憶體中搜尋、修改和鎖定數值，也支援在 Web Worker 中執行的遊戲。"
+  },
+  "targetTitle": {
+    "message": "目標 WebAssembly 記憶體"
+  },
+  "refreshTitle": {
+    "message": "重新載入記憶體清單"
+  },
+  "labelType": {
+    "message": "類型"
+  },
+  "labelScan": {
+    "message": "搜尋"
+  },
+  "type_i8": {
+    "message": "Int8 (1 位元組)"
+  },
+  "type_u8": {
+    "message": "UInt8 (1 位元組)"
+  },
+  "type_i16": {
+    "message": "Int16 (2 位元組)"
+  },
+  "type_u16": {
+    "message": "UInt16 (2 位元組)"
+  },
+  "type_i32": {
+    "message": "Int32 (4 位元組)"
+  },
+  "type_u32": {
+    "message": "UInt32 (4 位元組)"
+  },
+  "type_i64": {
+    "message": "Int64 (8 位元組)"
+  },
+  "type_u64": {
+    "message": "UInt64 (8 位元組)"
+  },
+  "type_f32": {
+    "message": "Float (4 位元組)"
+  },
+  "type_f64": {
+    "message": "Double (8 位元組)"
+  },
+  "type_str8": {
+    "message": "字串 (UTF-8)"
+  },
+  "type_str16": {
+    "message": "字串 (UTF-16)"
+  },
+  "type_num": {
+    "message": "所有數值類型"
+  },
+  "type_all": {
+    "message": "所有類型"
+  },
+  "groupNumeric": {
+    "message": "數值"
+  },
+  "groupText": {
+    "message": "文字"
+  },
+  "groupMulti": {
+    "message": "多種"
+  },
+  "phValue": {
+    "message": "數值"
+  },
+  "phFrom": {
+    "message": "從"
+  },
+  "phTo": {
+    "message": "到"
+  },
+  "phText": {
+    "message": "文字"
+  },
+  "aligned": {
+    "message": "對齊"
+  },
+  "alignedTitle": {
+    "message": "只檢查依類型大小對齊的位址（較快）。取消勾選則逐位元組搜尋。"
+  },
+  "caseInsensitive": {
+    "message": "忽略大小寫"
+  },
+  "firstScan": {
+    "message": "首次搜尋"
+  },
+  "nextScan": {
+    "message": "再次搜尋"
+  },
+  "undo": {
+    "message": "復原"
+  },
+  "undoTitle": {
+    "message": "復原上一次搜尋"
+  },
+  "newScan": {
+    "message": "新的搜尋"
+  },
+  "cancel": {
+    "message": "停止"
+  },
+  "colAddress": {
+    "message": "位址"
+  },
+  "colValue": {
+    "message": "數值"
+  },
+  "colPrevious": {
+    "message": "上次"
+  },
+  "colType": {
+    "message": "類型"
+  },
+  "colDescription": {
+    "message": "說明"
+  },
+  "freezeTitle": {
+    "message": "鎖定數值"
+  },
+  "msTitle": {
+    "message": "鎖定間隔（毫秒，0 = 每一幀）"
+  },
+  "resultsHint": {
+    "message": "按一下選取（Ctrl/Shift 多選），按兩下加入。"
+  },
+  "addSelected": {
+    "message": "加入 ↓"
+  },
+  "tableTitle": {
+    "message": "位址表"
+  },
+  "export": {
+    "message": "匯出"
+  },
+  "exportTitle": {
+    "message": "匯出位址表（JSON）"
+  },
+  "import": {
+    "message": "匯入"
+  },
+  "importTitle": {
+    "message": "匯入位址表（JSON）"
+  },
+  "tableEmpty": {
+    "message": "還沒有位址。可從搜尋結果加入，或手動加入。"
+  },
+  "phManualAddr": {
+    "message": "位址（十六進位）"
+  },
+  "add": {
+    "message": "加入"
+  },
+  "remove": {
+    "message": "移除"
+  },
+  "memViewer": {
+    "message": "記憶體檢視器"
+  },
+  "viewInMemory": {
+    "message": "在記憶體檢視器中顯示"
+  },
+  "memSize": {
+    "message": "大小 $P1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "textLen": {
+    "message": "$P1$ 位元組",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "mode_exact": {
+    "message": "精確數值"
+  },
+  "mode_bigger": {
+    "message": "大於"
+  },
+  "mode_smaller": {
+    "message": "小於"
+  },
+  "mode_between": {
+    "message": "介於"
+  },
+  "mode_unknown": {
+    "message": "未知初始值"
+  },
+  "mode_increased": {
+    "message": "增加了"
+  },
+  "mode_decreased": {
+    "message": "減少了"
+  },
+  "mode_increasedBy": {
+    "message": "增加了指定值"
+  },
+  "mode_decreasedBy": {
+    "message": "減少了指定值"
+  },
+  "mode_changed": {
+    "message": "已變更"
+  },
+  "mode_unchanged": {
+    "message": "未變更"
+  },
+  "frameMain": {
+    "message": "主頁面"
+  },
+  "noMemoryOption": {
+    "message": "— 沒有 wasm 記憶體 —"
+  },
+  "noMemoryMsg": {
+    "message": "此分頁中找不到 WebAssembly 記憶體。如果頁面在安裝擴充功能之前就已開啟，請重新載入。"
+  },
+  "noTab": {
+    "message": "沒有作用中的分頁"
+  },
+  "noResponse": {
+    "message": "頁面沒有回應"
+  },
+  "scanInfo": {
+    "message": "搜尋 $P1$ · 找到 $P2$ 個",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "scanShowing": {
+    "message": "（顯示 $P1$ 個）",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "scanTruncated": {
+    "message": "（文字結果已截斷）"
+  },
+  "scanDone": {
+    "message": "$P1$ 個結果，耗時 $P2$ 毫秒",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "selectMemory": {
+    "message": "請選擇一個記憶體"
+  },
+  "defaultDesc": {
+    "message": "位址 $P1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "invalidAddr": {
+    "message": "位址無效（請使用十六進位，例如 1A2B0）"
+  },
+  "imported": {
+    "message": "已匯入 $P1$ 個位址",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "importFailed": {
+    "message": "匯入失敗：$P1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "invalidFile": {
+    "message": "檔案無效"
+  },
+  "err_memGone": {
+    "message": "記憶體 #$P1$ 已不存在",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "err_badType": {
+    "message": "無效的類型：$P1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "err_emptyValue": {
+    "message": "請輸入數值"
+  },
+  "err_badValue": {
+    "message": "無效的數值：$P1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "err_badMode": {
+    "message": "無效的搜尋方式：$P1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "err_cancelled": {
+    "message": "搜尋已取消"
+  },
+  "err_busy": {
+    "message": "已有搜尋正在進行"
+  },
+  "err_tooLarge": {
+    "message": "記憶體過大（不支援 memory64）"
+  },
+  "err_nextOnly": {
+    "message": "此搜尋方式只能用於再次搜尋"
+  },
+  "err_firstOnly": {
+    "message": "「未知初始值」只能用於首次搜尋"
+  },
+  "err_noScan": {
+    "message": "沒有進行中的搜尋"
+  },
+  "err_noUndo": {
+    "message": "沒有可復原的操作"
+  },
+  "err_outOfRange": {
+    "message": "位址超出記憶體範圍"
+  },
+  "err_noKey": {
+    "message": "缺少鎖定識別碼"
+  },
+  "err_strMode": {
+    "message": "文字只支援精確數值、已變更和未變更"
+  },
+  "err_unknownCmd": {
+    "message": "未知的指令：$P1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "err_workerGone": {
+    "message": "Worker 已不存在"
+  },
+  "err_workerTimeout": {
+    "message": "Worker 沒有回應"
+  },
+  "err_engineTimeout": {
+    "message": "引擎沒有回應，請重新載入頁面。"
+  },
+  "ptrTitle": {
+    "message": "指標掃描"
+  },
+  "ptrTarget": {
+    "message": "目標位址"
+  },
+  "ptrType": {
+    "message": "數值類型"
+  },
+  "ptrMaxLevel": {
+    "message": "最大層級"
+  },
+  "ptrMaxOffset": {
+    "message": "最大偏移（十六進位）"
+  },
+  "ptrStaticStart": {
+    "message": "靜態區域起點"
+  },
+  "ptrStaticEnd": {
+    "message": "靜態區域終點"
+  },
+  "ptrStatic_heapBase": {
+    "message": "靜態區域讀取自 wasm 二進位檔（資料區段直到 __heap_base）。"
+  },
+  "ptrStatic_dataEnd": {
+    "message": "靜態區域讀取自 wasm 二進位檔（資料區段直到 __data_end）。"
+  },
+  "ptrStatic_stack": {
+    "message": "靜態區域讀取自 wasm 二進位檔（資料區段直到堆疊頂端）。"
+  },
+  "ptrStatic_estimated": {
+    "message": "靜態區域依 wasm 資料區段估算，必要時請調整。"
+  },
+  "ptrStatic_unknown": {
+    "message": "無法讀取 wasm 二進位檔（頁面可能在擴充功能之前就已載入）。請手動設定靜態區域。"
+  },
+  "ptrScan": {
+    "message": "掃描指標"
+  },
+  "ptrClear": {
+    "message": "清除"
+  },
+  "ptrInfo": {
+    "message": "$P1$ 條指標路徑",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "ptrTruncated": {
+    "message": "（已達上限）"
+  },
+  "ptrDone": {
+    "message": "$P1$ 條指標路徑，耗時 $P2$ 毫秒",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "ptrColBase": {
+    "message": "基底"
+  },
+  "ptrColOffsets": {
+    "message": "偏移"
+  },
+  "ptrColResolved": {
+    "message": "→ 位址"
+  },
+  "ptrHint": {
+    "message": "按兩下路徑即可加入位址表。重新啟動遊戲後再次找到位址並重新掃描，只有穩定的路徑會留下來。"
+  },
+  "ptrRescanAddr": {
+    "message": "指向位址"
+  },
+  "ptrRescanValue": {
+    "message": "數值為"
+  },
+  "ptrRescan": {
+    "message": "重新掃描"
+  },
+  "ptrRescanDone": {
+    "message": "保留 $P1$ / $P2$ 條路徑",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "ptrScanThis": {
+    "message": "掃描指向此位址的指標"
+  },
+  "ptrEntryTitle": {
+    "message": "指標：$P1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "err_badRange": {
+    "message": "靜態區域無效"
+  },
+  "err_tooManyPointers": {
+    "message": "指標候選過多（$P1$）。請提高靜態區域的起點。",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "short_i8": {
+    "message": "Int8"
+  },
+  "short_u8": {
+    "message": "UInt8"
+  },
+  "short_i16": {
+    "message": "Int16"
+  },
+  "short_u16": {
+    "message": "UInt16"
+  },
+  "short_i32": {
+    "message": "Int32"
+  },
+  "short_u32": {
+    "message": "UInt32"
+  },
+  "short_i64": {
+    "message": "Int64"
+  },
+  "short_u64": {
+    "message": "UInt64"
+  },
+  "short_f32": {
+    "message": "Float"
+  },
+  "short_f64": {
+    "message": "Double"
+  },
+  "short_str8": {
+    "message": "UTF-8"
+  },
+  "short_str16": {
+    "message": "UTF-16"
+  }
+}

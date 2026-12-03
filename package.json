@@ -1,0 +1,15 @@
+{
+  "name": "wasm-cheat-engine",
+  "version": "1.0.1",
+  "private": true,
+  "description": "Extensão do Chrome que funciona como um Cheat Engine para memória WebAssembly.",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "NODE_OPTIONS=--max-old-space-size=2048 node test/engine.test.mjs"
+  }
+}

@@ -1,0 +1,537 @@
+{
+  "extName": {
+    "message": "Wasm Cheat Engine",
+    "description": "Extension name"
+  },
+  "extDescription": {
+    "message": "在网页游戏的 WebAssembly 内存中搜索、修改和锁定数值，也支持在 Web Worker 中运行的游戏。"
+  },
+  "targetTitle": {
+    "message": "目标 WebAssembly 内存"
+  },
+  "refreshTitle": {
+    "message": "重新加载内存列表"
+  },
+  "labelType": {
+    "message": "类型"
+  },
+  "labelScan": {
+    "message": "搜索"
+  },
+  "type_i8": {
+    "message": "Int8 (1 字节)"
+  },
+  "type_u8": {
+    "message": "UInt8 (1 字节)"
+  },
+  "type_i16": {
+    "message": "Int16 (2 字节)"
+  },
+  "type_u16": {
+    "message": "UInt16 (2 字节)"
+  },
+  "type_i32": {
+    "message": "Int32 (4 字节)"
+  },
+  "type_u32": {
+    "message": "UInt32 (4 字节)"
+  },
+  "type_i64": {
+    "message": "Int64 (8 字节)"
+  },
+  "type_u64": {
+    "message": "UInt64 (8 字节)"
+  },
+  "type_f32": {
+    "message": "Float (4 字节)"
+  },
+  "type_f64": {
+    "message": "Double (8 字节)"
+  },
+  "type_str8": {
+    "message": "字符串 (UTF-8)"
+  },
+  "type_str16": {
+    "message": "字符串 (UTF-16)"
+  },
+  "type_num": {
+    "message": "所有数值类型"
+  },
+  "type_all": {
+    "message": "所有类型"
+  },
+  "groupNumeric": {
+    "message": "数值"
+  },
+  "groupText": {
+    "message": "文本"
+  },
+  "groupMulti": {
+    "message": "多种"
+  },
+  "phValue": {
+    "message": "数值"
+  },
+  "phFrom": {
+    "message": "从"
+  },
+  "phTo": {
+    "message": "到"
+  },
+  "phText": {
+    "message": "文本"
+  },
+  "aligned": {
+    "message": "对齐"
+  },
+  "alignedTitle": {
+    "message": "只检查按类型大小对齐的地址（更快）。取消勾选则逐字节搜索。"
+  },
+  "caseInsensitive": {
+    "message": "忽略大小写"
+  },
+  "firstScan": {
+    "message": "首次搜索"
+  },
+  "nextScan": {
+    "message": "再次搜索"
+  },
+  "undo": {
+    "message": "撤销"
+  },
+  "undoTitle": {
+    "message": "撤销上一次搜索"
+  },
+  "newScan": {
+    "message": "新的搜索"
+  },
+  "cancel": {
+    "message": "停止"
+  },
+  "colAddress": {
+    "message": "地址"
+  },
+  "colValue": {
+    "message": "数值"
+  },
+  "colPrevious": {
+    "message": "上次"
+  },
+  "colType": {
+    "message": "类型"
+  },
+  "colDescription": {
+    "message": "描述"
+  },
+  "freezeTitle": {
+    "message": "锁定数值"
+  },
+  "msTitle": {
+    "message": "锁定间隔（毫秒，0 = 每帧）"
+  },
+  "resultsHint": {
+    "message": "单击选择（Ctrl/Shift 多选），双击添加。"
+  },
+  "addSelected": {
+    "message": "添加 ↓"
+  },
+  "tableTitle": {
+    "message": "地址表"
+  },
+  "export": {
+    "message": "导出"
+  },
+  "exportTitle": {
+    "message": "导出地址表（JSON）"
+  },
+  "import": {
+    "message": "导入"
+  },
+  "importTitle": {
+    "message": "导入地址表（JSON）"
+  },
+  "tableEmpty": {
+    "message": "还没有地址。可从搜索结果中添加，或手动添加。"
+  },
+  "phManualAddr": {
+    "message": "地址（十六进制）"
+  },
+  "add": {
+    "message": "添加"
+  },
+  "remove": {
+    "message": "删除"
+  },
+  "memViewer": {
+    "message": "内存查看器"
+  },
+  "viewInMemory": {
+    "message": "在内存查看器中显示"
+  },
+  "memSize": {
+    "message": "大小 $P1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "textLen": {
+    "message": "$P1$ 字节",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "mode_exact": {
+    "message": "精确数值"
+  },
+  "mode_bigger": {
+    "message": "大于"
+  },
+  "mode_smaller": {
+    "message": "小于"
+  },
+  "mode_between": {
+    "message": "介于"
+  },
+  "mode_unknown": {
+    "message": "未知初始值"
+  },
+  "mode_increased": {
+    "message": "增加了"
+  },
+  "mode_decreased": {
+    "message": "减少了"
+  },
+  "mode_increasedBy": {
+    "message": "增加了指定值"
+  },
+  "mode_decreasedBy": {
+    "message": "减少了指定值"
+  },
+  "mode_changed": {
+    "message": "已改变"
+  },
+  "mode_unchanged": {
+    "message": "未改变"
+  },
+  "frameMain": {
+    "message": "主页面"
+  },
+  "noMemoryOption": {
+    "message": "— 没有 wasm 内存 —"
+  },
+  "noMemoryMsg": {
+    "message": "此标签页中没有找到 WebAssembly 内存。如果页面在安装扩展之前就已打开，请重新加载。"
+  },
+  "noTab": {
+    "message": "没有活动的标签页"
+  },
+  "noResponse": {
+    "message": "页面没有响应"
+  },
+  "scanInfo": {
+    "message": "搜索 $P1$ · 找到 $P2$ 个",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "scanShowing": {
+    "message": "（显示 $P1$ 个）",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "scanTruncated": {
+    "message": "（文本结果已截断）"
+  },
+  "scanDone": {
+    "message": "$P1$ 个结果，用时 $P2$ 毫秒",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "selectMemory": {
+    "message": "请选择一个内存"
+  },
+  "defaultDesc": {
+    "message": "地址 $P1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "invalidAddr": {
+    "message": "地址无效（请使用十六进制，例如 1A2B0）"
+  },
+  "imported": {
+    "message": "已导入 $P1$ 个地址",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "importFailed": {
+    "message": "导入失败：$P1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "invalidFile": {
+    "message": "文件无效"
+  },
+  "err_memGone": {
+    "message": "内存 #$P1$ 已不存在",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "err_badType": {
+    "message": "无效的类型：$P1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "err_emptyValue": {
+    "message": "请输入数值"
+  },
+  "err_badValue": {
+    "message": "无效的数值：$P1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "err_badMode": {
+    "message": "无效的搜索方式：$P1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "err_cancelled": {
+    "message": "搜索已取消"
+  },
+  "err_busy": {
+    "message": "已有搜索正在进行"
+  },
+  "err_tooLarge": {
+    "message": "内存过大（不支持 memory64）"
+  },
+  "err_nextOnly": {
+    "message": "此搜索方式只能用于再次搜索"
+  },
+  "err_firstOnly": {
+    "message": "“未知初始值”只能用于首次搜索"
+  },
+  "err_noScan": {
+    "message": "没有正在进行的搜索"
+  },
+  "err_noUndo": {
+    "message": "没有可撤销的操作"
+  },
+  "err_outOfRange": {
+    "message": "地址超出内存范围"
+  },
+  "err_noKey": {
+    "message": "缺少锁定标识"
+  },
+  "err_strMode": {
+    "message": "文本只支持精确数值、已改变和未改变"
+  },
+  "err_unknownCmd": {
+    "message": "未知命令：$P1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "err_workerGone": {
+    "message": "Worker 已不存在"
+  },
+  "err_workerTimeout": {
+    "message": "Worker 没有响应"
+  },
+  "err_engineTimeout": {
+    "message": "引擎没有响应，请重新加载页面。"
+  },
+  "ptrTitle": {
+    "message": "指针扫描"
+  },
+  "ptrTarget": {
+    "message": "目标地址"
+  },
+  "ptrType": {
+    "message": "数值类型"
+  },
+  "ptrMaxLevel": {
+    "message": "最大层级"
+  },
+  "ptrMaxOffset": {
+    "message": "最大偏移（十六进制）"
+  },
+  "ptrStaticStart": {
+    "message": "静态区域起点"
+  },
+  "ptrStaticEnd": {
+    "message": "静态区域终点"
+  },
+  "ptrStatic_heapBase": {
+    "message": "静态区域读取自 wasm 二进制（数据段直到 __heap_base）。"
+  },
+  "ptrStatic_dataEnd": {
+    "message": "静态区域读取自 wasm 二进制（数据段直到 __data_end）。"
+  },
+  "ptrStatic_stack": {
+    "message": "静态区域读取自 wasm 二进制（数据段直到栈顶）。"
+  },
+  "ptrStatic_estimated": {
+    "message": "静态区域根据 wasm 数据段估算，必要时请调整。"
+  },
+  "ptrStatic_unknown": {
+    "message": "无法读取 wasm 二进制（页面可能在扩展之前就已加载）。请手动设置静态区域。"
+  },
+  "ptrScan": {
+    "message": "扫描指针"
+  },
+  "ptrClear": {
+    "message": "清空"
+  },
+  "ptrInfo": {
+    "message": "$P1$ 条指针路径",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "ptrTruncated": {
+    "message": "（已达上限）"
+  },
+  "ptrDone": {
+    "message": "$P1$ 条指针路径，用时 $P2$ 毫秒",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "ptrColBase": {
+    "message": "基址"
+  },
+  "ptrColOffsets": {
+    "message": "偏移"
+  },
+  "ptrColResolved": {
+    "message": "→ 地址"
+  },
+  "ptrHint": {
+    "message": "双击路径即可加入地址表。重启游戏后重新找到地址并再次扫描，只有稳定的路径会保留下来。"
+  },
+  "ptrRescanAddr": {
+    "message": "指向地址"
+  },
+  "ptrRescanValue": {
+    "message": "数值为"
+  },
+  "ptrRescan": {
+    "message": "重新扫描"
+  },
+  "ptrRescanDone": {
+    "message": "保留 $P1$ / $P2$ 条路径",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "ptrScanThis": {
+    "message": "扫描指向此地址的指针"
+  },
+  "ptrEntryTitle": {
+    "message": "指针：$P1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "err_badRange": {
+    "message": "静态区域无效"
+  },
+  "err_tooManyPointers": {
+    "message": "指针候选过多（$P1$）。请提高静态区域的起点。",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "short_i8": {
+    "message": "Int8"
+  },
+  "short_u8": {
+    "message": "UInt8"
+  },
+  "short_i16": {
+    "message": "Int16"
+  },
+  "short_u16": {
+    "message": "UInt16"
+  },
+  "short_i32": {
+    "message": "Int32"
+  },
+  "short_u32": {
+    "message": "UInt32"
+  },
+  "short_i64": {
+    "message": "Int64"
+  },
+  "short_u64": {
+    "message": "UInt64"
+  },
+  "short_f32": {
+    "message": "Float"
+  },
+  "short_f64": {
+    "message": "Double"
+  },
+  "short_str8": {
+    "message": "UTF-8"
+  },
+  "short_str16": {
+    "message": "UTF-16"
+  }
+}

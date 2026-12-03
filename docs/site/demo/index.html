@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Wasm Cheat Engine demo</title>
+    <style>
+      body { font: 15px system-ui, sans-serif; background: #111; color: #eee; padding: 24px; }
+      .stats { display: grid; grid-template-columns: repeat(2, max-content); gap: 6px 24px; font-family: monospace; font-size: 18px; margin: 16px 0; }
+      button { font: inherit; margin-right: 6px; padding: 6px 12px; }
+      .muted { color: #888; font-size: 13px; }
+      #ext { margin-top: 16px; }
+    </style>
+  </head>
+  <body>
+    <h1>Wasm Cheat Engine demo game</h1>
+    <p class="muted">The values live in a memory exported by a WebAssembly module. HP drops by itself every second, which is handy to test freezing.</p>
+    <div class="stats">
+      <span>Gold (i32 @ 0x100)</span><b id="gold"></b>
+      <span>HP (f32 @ 0x200)</span><b id="hp"></b>
+      <span>Score (i64 @ 0x300)</span><b id="score"></b>
+      <span>Level (u8 @ 0x400)</span><b id="level"></b>
+      <span>Speed (f64 @ 0x408)</span><b id="speed"></b>
+    </div>
+    <button id="earn">+10 gold</button>
+    <button id="spend">-7 gold</button>
+    <button id="hit">Take damage</button>
+    <button id="lvl">Level up</button>
+    <div id="ext" class="muted"></div>
+
+    <script>
+      // (module (memory (export "mem") 1))
+      const bytes = new Uint8Array([0, 97, 115, 109, 1, 0, 0, 0, 5, 3, 1, 0, 1, 7, 7, 1, 3, 109, 101, 109, 2, 0]);
+      WebAssembly.instantiate(bytes).then(({ instance }) => {
+        const mem = instance.exports.mem;
+        const dv = () => new DataView(mem.buffer);
+        dv().setInt32(0x100, 150, true);
+        dv().setFloat32(0x200, 100, true);
+        dv().setBigInt64(0x300, 0n, true);
+        dv().setUint8(0x400, 1);
+        dv().setFloat64(0x408, 1.5, true);
+
+        const render = () => {
+          const d = dv();
+          document.getElementById('gold').textContent = d.getInt32(0x100, true);
+          document.getElementById('hp').textContent = d.getFloat32(0x200, true).toFixed(2);
+          document.getElementById('score').textContent = d.getBigInt64(0x300, true);
+          document.getElementById('level').textContent = d.getUint8(0x400);
+          document.getElementById('speed').textContent = d.getFloat64(0x408, true);
+        };
+        document.getElementById('earn').onclick = () => dv().setInt32(0x100, dv().getInt32(0x100, true) + 10, true);
+        document.getElementById('spend').onclick = () => dv().setInt32(0x100, dv().getInt32(0x100, true) - 7, true);
+        document.getElementById('hit').onclick = () => dv().setFloat32(0x200, dv().getFloat32(0x200, true) - 12.5, true);
+        document.getElementById('lvl').onclick = () => dv().setUint8(0x400, dv().getUint8(0x400) + 1);
+        setInterval(() => {
+          const d = dv();
+          d.setFloat32(0x200, Math.max(0, d.getFloat32(0x200, true) - 1.25), true);
+          d.setBigInt64(0x300, d.getBigInt64(0x300, true) + 3n, true);
+        }, 1000);
+        setInterval(render, 100);
+        render();
+
+        // Shows whether the extension is active by talking to its engine.
+        const ext = document.getElementById('ext');
+        const id = 'test-' + Math.random();
+        addEventListener('__wasmce_res', (e) => {
+          const r = JSON.parse(e.detail);
+          if (r.id === id) ext.textContent = `Extension active: ${r.result.length} WebAssembly memory(ies) found.`;
+        });
+        ext.innerHTML = 'Extension not detected (<a href="https://chromewebstore.google.com/detail/wasm-cheat-engine/nolhagnbcmpipdlhpfhcbfdfefhjbnoc" style="color:#63d2ff">install it from the Chrome Web Store</a>, then reload this page).';
+        dispatchEvent(new CustomEvent('__wasmce_req', { detail: JSON.stringify({ id, cmd: 'listMemories' }) }));
+      });
+    </script>
+    <p class="muted"><a href="worker.html" style="color:#63d2ff">Same game running inside a Web Worker →</a></p>
+  </body>
+</html>

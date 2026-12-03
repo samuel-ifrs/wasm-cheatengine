@@ -1,0 +1,537 @@
+{
+  "extName": {
+    "message": "Wasm Cheat Engine",
+    "description": "Extension name"
+  },
+  "extDescription": {
+    "message": "Busca, edita y congela valores en la memoria WebAssembly de juegos web, incluidos los juegos que se ejecutan en Web Workers."
+  },
+  "targetTitle": {
+    "message": "Memoria WebAssembly de destino"
+  },
+  "refreshTitle": {
+    "message": "Recargar la lista de memorias"
+  },
+  "labelType": {
+    "message": "Tipo"
+  },
+  "labelScan": {
+    "message": "Búsqueda"
+  },
+  "type_i8": {
+    "message": "Int8 (byte)"
+  },
+  "type_u8": {
+    "message": "UInt8 (byte)"
+  },
+  "type_i16": {
+    "message": "Int16 (2 bytes)"
+  },
+  "type_u16": {
+    "message": "UInt16 (2 bytes)"
+  },
+  "type_i32": {
+    "message": "Int32 (4 bytes)"
+  },
+  "type_u32": {
+    "message": "UInt32 (4 bytes)"
+  },
+  "type_i64": {
+    "message": "Int64 (8 bytes)"
+  },
+  "type_u64": {
+    "message": "UInt64 (8 bytes)"
+  },
+  "type_f32": {
+    "message": "Float (4 bytes)"
+  },
+  "type_f64": {
+    "message": "Double (8 bytes)"
+  },
+  "type_str8": {
+    "message": "Cadena (UTF-8)"
+  },
+  "type_str16": {
+    "message": "Cadena (UTF-16)"
+  },
+  "type_num": {
+    "message": "Todos los tipos numéricos"
+  },
+  "type_all": {
+    "message": "Todos los tipos"
+  },
+  "groupNumeric": {
+    "message": "Numéricos"
+  },
+  "groupText": {
+    "message": "Texto"
+  },
+  "groupMulti": {
+    "message": "Varios"
+  },
+  "phValue": {
+    "message": "Valor"
+  },
+  "phFrom": {
+    "message": "Desde"
+  },
+  "phTo": {
+    "message": "Hasta"
+  },
+  "phText": {
+    "message": "Texto"
+  },
+  "aligned": {
+    "message": "Alineado"
+  },
+  "alignedTitle": {
+    "message": "Solo revisa direcciones alineadas al tamaño del tipo (más rápido). Desmárcalo para buscar byte a byte."
+  },
+  "caseInsensitive": {
+    "message": "Ignorar mayúsculas"
+  },
+  "firstScan": {
+    "message": "Primera búsqueda"
+  },
+  "nextScan": {
+    "message": "Siguiente búsqueda"
+  },
+  "undo": {
+    "message": "Deshacer"
+  },
+  "undoTitle": {
+    "message": "Deshacer la última búsqueda"
+  },
+  "newScan": {
+    "message": "Nueva búsqueda"
+  },
+  "cancel": {
+    "message": "Cancelar"
+  },
+  "colAddress": {
+    "message": "Dirección"
+  },
+  "colValue": {
+    "message": "Valor"
+  },
+  "colPrevious": {
+    "message": "Anterior"
+  },
+  "colType": {
+    "message": "Tipo"
+  },
+  "colDescription": {
+    "message": "Descripción"
+  },
+  "freezeTitle": {
+    "message": "Congelar valor"
+  },
+  "msTitle": {
+    "message": "Intervalo de congelación en ms (0 = cada fotograma)"
+  },
+  "resultsHint": {
+    "message": "Clic para seleccionar (Ctrl/Shift para varios), doble clic para añadir."
+  },
+  "addSelected": {
+    "message": "Añadir ↓"
+  },
+  "tableTitle": {
+    "message": "Tabla de direcciones"
+  },
+  "export": {
+    "message": "Exportar"
+  },
+  "exportTitle": {
+    "message": "Exportar tabla (JSON)"
+  },
+  "import": {
+    "message": "Importar"
+  },
+  "importTitle": {
+    "message": "Importar tabla (JSON)"
+  },
+  "tableEmpty": {
+    "message": "Aún no hay direcciones. Añádelas desde los resultados o manualmente."
+  },
+  "phManualAddr": {
+    "message": "Dirección (hex)"
+  },
+  "add": {
+    "message": "Añadir"
+  },
+  "remove": {
+    "message": "Eliminar"
+  },
+  "memViewer": {
+    "message": "Visor de memoria"
+  },
+  "viewInMemory": {
+    "message": "Ver en el visor de memoria"
+  },
+  "memSize": {
+    "message": "tamaño $P1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "textLen": {
+    "message": "$P1$ bytes",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "mode_exact": {
+    "message": "Valor exacto"
+  },
+  "mode_bigger": {
+    "message": "Mayor que"
+  },
+  "mode_smaller": {
+    "message": "Menor que"
+  },
+  "mode_between": {
+    "message": "Entre"
+  },
+  "mode_unknown": {
+    "message": "Valor inicial desconocido"
+  },
+  "mode_increased": {
+    "message": "Aumentó"
+  },
+  "mode_decreased": {
+    "message": "Disminuyó"
+  },
+  "mode_increasedBy": {
+    "message": "Aumentó en"
+  },
+  "mode_decreasedBy": {
+    "message": "Disminuyó en"
+  },
+  "mode_changed": {
+    "message": "Cambió"
+  },
+  "mode_unchanged": {
+    "message": "No cambió"
+  },
+  "frameMain": {
+    "message": "principal"
+  },
+  "noMemoryOption": {
+    "message": "— sin memoria wasm —"
+  },
+  "noMemoryMsg": {
+    "message": "No se encontró memoria WebAssembly en esta pestaña. Si la página ya estaba abierta antes de instalar la extensión, recárgala."
+  },
+  "noTab": {
+    "message": "No hay pestaña activa"
+  },
+  "noResponse": {
+    "message": "La página no respondió"
+  },
+  "scanInfo": {
+    "message": "Búsqueda $P1$ · $P2$ encontrado(s)",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "scanShowing": {
+    "message": "(mostrando $P1$)",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "scanTruncated": {
+    "message": "(resultados de texto limitados)"
+  },
+  "scanDone": {
+    "message": "$P1$ resultado(s) en $P2$ ms",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "selectMemory": {
+    "message": "Selecciona una memoria"
+  },
+  "defaultDesc": {
+    "message": "Dirección $P1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "invalidAddr": {
+    "message": "Dirección no válida (usa hex, p. ej. 1A2B0)"
+  },
+  "imported": {
+    "message": "$P1$ dirección(es) importada(s)",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "importFailed": {
+    "message": "Error al importar: $P1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "invalidFile": {
+    "message": "Archivo no válido"
+  },
+  "err_memGone": {
+    "message": "La memoria #$P1$ ya no existe",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "err_badType": {
+    "message": "Tipo no válido: $P1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "err_emptyValue": {
+    "message": "Introduce un valor"
+  },
+  "err_badValue": {
+    "message": "Valor no válido: $P1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "err_badMode": {
+    "message": "Tipo de búsqueda no válido: $P1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "err_cancelled": {
+    "message": "Búsqueda cancelada"
+  },
+  "err_busy": {
+    "message": "Ya hay una búsqueda en curso"
+  },
+  "err_tooLarge": {
+    "message": "Memoria demasiado grande (memory64 no es compatible)"
+  },
+  "err_nextOnly": {
+    "message": "Este tipo de búsqueda solo está disponible en la siguiente búsqueda"
+  },
+  "err_firstOnly": {
+    "message": "\"Valor inicial desconocido\" solo está disponible en la primera búsqueda"
+  },
+  "err_noScan": {
+    "message": "No hay ninguna búsqueda activa"
+  },
+  "err_noUndo": {
+    "message": "No hay nada que deshacer"
+  },
+  "err_outOfRange": {
+    "message": "Dirección fuera de la memoria"
+  },
+  "err_noKey": {
+    "message": "Falta la clave de congelación"
+  },
+  "err_strMode": {
+    "message": "El texto solo admite valor exacto, cambió y no cambió"
+  },
+  "err_unknownCmd": {
+    "message": "Comando desconocido: $P1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "err_workerGone": {
+    "message": "El worker ya no existe"
+  },
+  "err_workerTimeout": {
+    "message": "El worker no respondió"
+  },
+  "err_engineTimeout": {
+    "message": "El motor no respondió. Recarga la página."
+  },
+  "ptrTitle": {
+    "message": "Búsqueda de punteros"
+  },
+  "ptrTarget": {
+    "message": "Dirección objetivo"
+  },
+  "ptrType": {
+    "message": "Tipo del valor"
+  },
+  "ptrMaxLevel": {
+    "message": "Nivel máximo"
+  },
+  "ptrMaxOffset": {
+    "message": "Desplazamiento máximo (hex)"
+  },
+  "ptrStaticStart": {
+    "message": "Inicio de la región estática"
+  },
+  "ptrStaticEnd": {
+    "message": "Fin de la región estática"
+  },
+  "ptrStatic_heapBase": {
+    "message": "Región estática leída del binario wasm (segmentos de datos hasta __heap_base)."
+  },
+  "ptrStatic_dataEnd": {
+    "message": "Región estática leída del binario wasm (segmentos de datos hasta __data_end)."
+  },
+  "ptrStatic_stack": {
+    "message": "Región estática leída del binario wasm (segmentos de datos hasta la cima de la pila)."
+  },
+  "ptrStatic_estimated": {
+    "message": "Región estática estimada a partir de los segmentos de datos del wasm. Ajústala si hace falta."
+  },
+  "ptrStatic_unknown": {
+    "message": "No se pudo leer el binario wasm (la página probablemente se cargó antes que la extensión). Indica la región estática a mano."
+  },
+  "ptrScan": {
+    "message": "Buscar punteros"
+  },
+  "ptrClear": {
+    "message": "Limpiar"
+  },
+  "ptrInfo": {
+    "message": "$P1$ ruta(s) de puntero",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "ptrTruncated": {
+    "message": "(límite alcanzado)"
+  },
+  "ptrDone": {
+    "message": "$P1$ ruta(s) de puntero en $P2$ ms",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "ptrColBase": {
+    "message": "Base"
+  },
+  "ptrColOffsets": {
+    "message": "Desplazamientos"
+  },
+  "ptrColResolved": {
+    "message": "→ Dirección"
+  },
+  "ptrHint": {
+    "message": "Doble clic para añadir la ruta a la tabla. Tras reiniciar el juego, vuelve a encontrar la dirección y haz un reescaneo: solo sobreviven las rutas estables."
+  },
+  "ptrRescanAddr": {
+    "message": "Apunta a la dirección"
+  },
+  "ptrRescanValue": {
+    "message": "El valor es"
+  },
+  "ptrRescan": {
+    "message": "Reescanear"
+  },
+  "ptrRescanDone": {
+    "message": "$P1$ de $P2$ ruta(s) conservada(s)",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "ptrScanThis": {
+    "message": "Buscar punteros a esta dirección"
+  },
+  "ptrEntryTitle": {
+    "message": "Puntero: $P1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "err_badRange": {
+    "message": "Región estática no válida"
+  },
+  "err_tooManyPointers": {
+    "message": "Demasiados candidatos a puntero ($P1$). Sube el inicio de la región estática.",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "short_i8": {
+    "message": "Int8"
+  },
+  "short_u8": {
+    "message": "UInt8"
+  },
+  "short_i16": {
+    "message": "Int16"
+  },
+  "short_u16": {
+    "message": "UInt16"
+  },
+  "short_i32": {
+    "message": "Int32"
+  },
+  "short_u32": {
+    "message": "UInt32"
+  },
+  "short_i64": {
+    "message": "Int64"
+  },
+  "short_u64": {
+    "message": "UInt64"
+  },
+  "short_f32": {
+    "message": "Float"
+  },
+  "short_f64": {
+    "message": "Double"
+  },
+  "short_str8": {
+    "message": "UTF-8"
+  },
+  "short_str16": {
+    "message": "UTF-16"
+  }
+}

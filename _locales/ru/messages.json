@@ -1,0 +1,537 @@
+{
+  "extName": {
+    "message": "Wasm Cheat Engine",
+    "description": "Extension name"
+  },
+  "extDescription": {
+    "message": "Поиск, изменение и заморозка значений в памяти WebAssembly веб-игр, включая игры, работающие в Web Worker."
+  },
+  "targetTitle": {
+    "message": "Целевая память WebAssembly"
+  },
+  "refreshTitle": {
+    "message": "Обновить список памяти"
+  },
+  "labelType": {
+    "message": "Тип"
+  },
+  "labelScan": {
+    "message": "Поиск"
+  },
+  "type_i8": {
+    "message": "Int8 (1 байт)"
+  },
+  "type_u8": {
+    "message": "UInt8 (1 байт)"
+  },
+  "type_i16": {
+    "message": "Int16 (2 байта)"
+  },
+  "type_u16": {
+    "message": "UInt16 (2 байта)"
+  },
+  "type_i32": {
+    "message": "Int32 (4 байта)"
+  },
+  "type_u32": {
+    "message": "UInt32 (4 байта)"
+  },
+  "type_i64": {
+    "message": "Int64 (8 байт)"
+  },
+  "type_u64": {
+    "message": "UInt64 (8 байт)"
+  },
+  "type_f32": {
+    "message": "Float (4 байта)"
+  },
+  "type_f64": {
+    "message": "Double (8 байт)"
+  },
+  "type_str8": {
+    "message": "Строка (UTF-8)"
+  },
+  "type_str16": {
+    "message": "Строка (UTF-16)"
+  },
+  "type_num": {
+    "message": "Все числовые типы"
+  },
+  "type_all": {
+    "message": "Все типы"
+  },
+  "groupNumeric": {
+    "message": "Числовые"
+  },
+  "groupText": {
+    "message": "Текст"
+  },
+  "groupMulti": {
+    "message": "Несколько"
+  },
+  "phValue": {
+    "message": "Значение"
+  },
+  "phFrom": {
+    "message": "От"
+  },
+  "phTo": {
+    "message": "До"
+  },
+  "phText": {
+    "message": "Текст"
+  },
+  "aligned": {
+    "message": "Выровненные"
+  },
+  "alignedTitle": {
+    "message": "Проверять только адреса, выровненные по размеру типа (быстрее). Снимите флажок для побайтового поиска."
+  },
+  "caseInsensitive": {
+    "message": "Без учёта регистра"
+  },
+  "firstScan": {
+    "message": "Первый поиск"
+  },
+  "nextScan": {
+    "message": "Следующий поиск"
+  },
+  "undo": {
+    "message": "Отменить"
+  },
+  "undoTitle": {
+    "message": "Отменить последний поиск"
+  },
+  "newScan": {
+    "message": "Новый поиск"
+  },
+  "cancel": {
+    "message": "Остановить"
+  },
+  "colAddress": {
+    "message": "Адрес"
+  },
+  "colValue": {
+    "message": "Значение"
+  },
+  "colPrevious": {
+    "message": "Предыдущее"
+  },
+  "colType": {
+    "message": "Тип"
+  },
+  "colDescription": {
+    "message": "Описание"
+  },
+  "freezeTitle": {
+    "message": "Заморозить значение"
+  },
+  "msTitle": {
+    "message": "Интервал заморозки в мс (0 = каждый кадр)"
+  },
+  "resultsHint": {
+    "message": "Щелчок — выбрать (Ctrl/Shift — несколько), двойной щелчок — добавить."
+  },
+  "addSelected": {
+    "message": "Добавить ↓"
+  },
+  "tableTitle": {
+    "message": "Таблица адресов"
+  },
+  "export": {
+    "message": "Экспорт"
+  },
+  "exportTitle": {
+    "message": "Экспортировать таблицу (JSON)"
+  },
+  "import": {
+    "message": "Импорт"
+  },
+  "importTitle": {
+    "message": "Импортировать таблицу (JSON)"
+  },
+  "tableEmpty": {
+    "message": "Адресов пока нет. Добавьте их из результатов или вручную."
+  },
+  "phManualAddr": {
+    "message": "Адрес (hex)"
+  },
+  "add": {
+    "message": "Добавить"
+  },
+  "remove": {
+    "message": "Удалить"
+  },
+  "memViewer": {
+    "message": "Просмотр памяти"
+  },
+  "viewInMemory": {
+    "message": "Показать в просмотре памяти"
+  },
+  "memSize": {
+    "message": "размер $P1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "textLen": {
+    "message": "$P1$ байт",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "mode_exact": {
+    "message": "Точное значение"
+  },
+  "mode_bigger": {
+    "message": "Больше чем"
+  },
+  "mode_smaller": {
+    "message": "Меньше чем"
+  },
+  "mode_between": {
+    "message": "Между"
+  },
+  "mode_unknown": {
+    "message": "Неизвестное начальное значение"
+  },
+  "mode_increased": {
+    "message": "Увеличилось"
+  },
+  "mode_decreased": {
+    "message": "Уменьшилось"
+  },
+  "mode_increasedBy": {
+    "message": "Увеличилось на"
+  },
+  "mode_decreasedBy": {
+    "message": "Уменьшилось на"
+  },
+  "mode_changed": {
+    "message": "Изменилось"
+  },
+  "mode_unchanged": {
+    "message": "Не изменилось"
+  },
+  "frameMain": {
+    "message": "основная"
+  },
+  "noMemoryOption": {
+    "message": "— нет памяти wasm —"
+  },
+  "noMemoryMsg": {
+    "message": "В этой вкладке не найдена память WebAssembly. Если страница была открыта до установки расширения, перезагрузите её."
+  },
+  "noTab": {
+    "message": "Нет активной вкладки"
+  },
+  "noResponse": {
+    "message": "Страница не ответила"
+  },
+  "scanInfo": {
+    "message": "Поиск $P1$ · найдено: $P2$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "scanShowing": {
+    "message": "(показано $P1$)",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "scanTruncated": {
+    "message": "(текстовые результаты ограничены)"
+  },
+  "scanDone": {
+    "message": "Результатов: $P1$ за $P2$ мс",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "selectMemory": {
+    "message": "Выберите память"
+  },
+  "defaultDesc": {
+    "message": "Адрес $P1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "invalidAddr": {
+    "message": "Неверный адрес (используйте hex, например 1A2B0)"
+  },
+  "imported": {
+    "message": "Импортировано адресов: $P1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "importFailed": {
+    "message": "Ошибка импорта: $P1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "invalidFile": {
+    "message": "Неверный файл"
+  },
+  "err_memGone": {
+    "message": "Память #$P1$ больше не существует",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "err_badType": {
+    "message": "Неверный тип: $P1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "err_emptyValue": {
+    "message": "Введите значение"
+  },
+  "err_badValue": {
+    "message": "Неверное значение: $P1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "err_badMode": {
+    "message": "Неверный тип поиска: $P1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "err_cancelled": {
+    "message": "Поиск отменён"
+  },
+  "err_busy": {
+    "message": "Поиск уже выполняется"
+  },
+  "err_tooLarge": {
+    "message": "Слишком большая память (memory64 не поддерживается)"
+  },
+  "err_nextOnly": {
+    "message": "Этот тип поиска доступен только для следующего поиска"
+  },
+  "err_firstOnly": {
+    "message": "«Неизвестное начальное значение» доступно только для первого поиска"
+  },
+  "err_noScan": {
+    "message": "Нет активного поиска"
+  },
+  "err_noUndo": {
+    "message": "Нечего отменять"
+  },
+  "err_outOfRange": {
+    "message": "Адрес за пределами памяти"
+  },
+  "err_noKey": {
+    "message": "Отсутствует ключ заморозки"
+  },
+  "err_strMode": {
+    "message": "Для текста доступны только «точное значение», «изменилось» и «не изменилось»"
+  },
+  "err_unknownCmd": {
+    "message": "Неизвестная команда: $P1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "err_workerGone": {
+    "message": "Worker больше не существует"
+  },
+  "err_workerTimeout": {
+    "message": "Worker не ответил"
+  },
+  "err_engineTimeout": {
+    "message": "Движок не ответил. Перезагрузите страницу."
+  },
+  "ptrTitle": {
+    "message": "Поиск указателей"
+  },
+  "ptrTarget": {
+    "message": "Целевой адрес"
+  },
+  "ptrType": {
+    "message": "Тип значения"
+  },
+  "ptrMaxLevel": {
+    "message": "Макс. уровень"
+  },
+  "ptrMaxOffset": {
+    "message": "Макс. смещение (hex)"
+  },
+  "ptrStaticStart": {
+    "message": "Начало статической области"
+  },
+  "ptrStaticEnd": {
+    "message": "Конец статической области"
+  },
+  "ptrStatic_heapBase": {
+    "message": "Статическая область прочитана из бинарника wasm (сегменты данных до __heap_base)."
+  },
+  "ptrStatic_dataEnd": {
+    "message": "Статическая область прочитана из бинарника wasm (сегменты данных до __data_end)."
+  },
+  "ptrStatic_stack": {
+    "message": "Статическая область прочитана из бинарника wasm (сегменты данных до вершины стека)."
+  },
+  "ptrStatic_estimated": {
+    "message": "Статическая область оценена по сегментам данных wasm. При необходимости поправьте."
+  },
+  "ptrStatic_unknown": {
+    "message": "Не удалось прочитать бинарник wasm (вероятно, страница загрузилась раньше расширения). Укажите статическую область вручную."
+  },
+  "ptrScan": {
+    "message": "Искать указатели"
+  },
+  "ptrClear": {
+    "message": "Очистить"
+  },
+  "ptrInfo": {
+    "message": "Цепочек указателей: $P1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "ptrTruncated": {
+    "message": "(достигнут предел)"
+  },
+  "ptrDone": {
+    "message": "Цепочек указателей: $P1$ за $P2$ мс",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "ptrColBase": {
+    "message": "База"
+  },
+  "ptrColOffsets": {
+    "message": "Смещения"
+  },
+  "ptrColResolved": {
+    "message": "→ Адрес"
+  },
+  "ptrHint": {
+    "message": "Двойной щелчок добавляет цепочку в таблицу. После перезапуска игры найдите адрес снова и выполните повторный поиск: останутся только стабильные цепочки."
+  },
+  "ptrRescanAddr": {
+    "message": "Указывает на адрес"
+  },
+  "ptrRescanValue": {
+    "message": "Значение равно"
+  },
+  "ptrRescan": {
+    "message": "Повторный поиск"
+  },
+  "ptrRescanDone": {
+    "message": "Оставлено цепочек: $P1$ из $P2$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "ptrScanThis": {
+    "message": "Искать указатели на этот адрес"
+  },
+  "ptrEntryTitle": {
+    "message": "Указатель: $P1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "err_badRange": {
+    "message": "Неверная статическая область"
+  },
+  "err_tooManyPointers": {
+    "message": "Слишком много кандидатов в указатели ($P1$). Увеличьте начало статической области.",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "short_i8": {
+    "message": "Int8"
+  },
+  "short_u8": {
+    "message": "UInt8"
+  },
+  "short_i16": {
+    "message": "Int16"
+  },
+  "short_u16": {
+    "message": "UInt16"
+  },
+  "short_i32": {
+    "message": "Int32"
+  },
+  "short_u32": {
+    "message": "UInt32"
+  },
+  "short_i64": {
+    "message": "Int64"
+  },
+  "short_u64": {
+    "message": "UInt64"
+  },
+  "short_f32": {
+    "message": "Float"
+  },
+  "short_f64": {
+    "message": "Double"
+  },
+  "short_str8": {
+    "message": "UTF-8"
+  },
+  "short_str16": {
+    "message": "UTF-16"
+  }
+}

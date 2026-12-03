@@ -10,7 +10,7 @@ Upload `dist/wasm-cheat-engine-<version>.zip` (`npm run build`). The name and th
 
 - **Category:** Developer Tools
 - **Language:** English (default). Add Portuguese (Brazil) with the PT description below.
-- **Icon:** `icons/icon128.png` (comes from the package)
+- **Store icon (128×128):** `docs/store/store-icon-128.png` (96×96 artwork with 16px transparent padding, as the store guidelines ask)
 - **Screenshots (1280×800):** `docs/store/screenshot-1.png`, `docs/store/screenshot-2.png`
 - **Small promo tile (440×280):** `docs/store/promo-small-440x280.png`
 - **Homepage URL:** https://github.com/samuel-ifrs/wasm-cheatengine

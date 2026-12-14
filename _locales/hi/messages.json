@@ -1,0 +1,537 @@
+{
+  "extName": {
+    "message": "Wasm Cheat Engine",
+    "description": "Extension name"
+  },
+  "extDescription": {
+    "message": "वेब गेम्स की WebAssembly मेमोरी में मान खोजें, बदलें और फ़्रीज़ करें, Web Workers में चलने वाले गेम्स में भी।"
+  },
+  "targetTitle": {
+    "message": "लक्ष्य WebAssembly मेमोरी"
+  },
+  "refreshTitle": {
+    "message": "मेमोरी सूची फिर से लोड करें"
+  },
+  "labelType": {
+    "message": "प्रकार"
+  },
+  "labelScan": {
+    "message": "स्कैन"
+  },
+  "type_i8": {
+    "message": "Int8 (1 बाइट)"
+  },
+  "type_u8": {
+    "message": "UInt8 (1 बाइट)"
+  },
+  "type_i16": {
+    "message": "Int16 (2 बाइट)"
+  },
+  "type_u16": {
+    "message": "UInt16 (2 बाइट)"
+  },
+  "type_i32": {
+    "message": "Int32 (4 बाइट)"
+  },
+  "type_u32": {
+    "message": "UInt32 (4 बाइट)"
+  },
+  "type_i64": {
+    "message": "Int64 (8 बाइट)"
+  },
+  "type_u64": {
+    "message": "UInt64 (8 बाइट)"
+  },
+  "type_f32": {
+    "message": "Float (4 बाइट)"
+  },
+  "type_f64": {
+    "message": "Double (8 बाइट)"
+  },
+  "type_str8": {
+    "message": "स्ट्रिंग (UTF-8)"
+  },
+  "type_str16": {
+    "message": "स्ट्रिंग (UTF-16)"
+  },
+  "type_num": {
+    "message": "सभी संख्यात्मक प्रकार"
+  },
+  "type_all": {
+    "message": "सभी प्रकार"
+  },
+  "groupNumeric": {
+    "message": "संख्यात्मक"
+  },
+  "groupText": {
+    "message": "टेक्स्ट"
+  },
+  "groupMulti": {
+    "message": "एकाधिक"
+  },
+  "phValue": {
+    "message": "मान"
+  },
+  "phFrom": {
+    "message": "से"
+  },
+  "phTo": {
+    "message": "तक"
+  },
+  "phText": {
+    "message": "टेक्स्ट"
+  },
+  "aligned": {
+    "message": "संरेखित"
+  },
+  "alignedTitle": {
+    "message": "सिर्फ़ उन एड्रेस को देखें जो प्रकार के आकार से संरेखित हैं (तेज़)। बाइट-दर-बाइट स्कैन के लिए अनचेक करें।"
+  },
+  "caseInsensitive": {
+    "message": "केस अनदेखा करें"
+  },
+  "firstScan": {
+    "message": "पहला स्कैन"
+  },
+  "nextScan": {
+    "message": "अगला स्कैन"
+  },
+  "undo": {
+    "message": "पूर्ववत करें"
+  },
+  "undoTitle": {
+    "message": "आख़िरी स्कैन पूर्ववत करें"
+  },
+  "newScan": {
+    "message": "नया स्कैन"
+  },
+  "cancel": {
+    "message": "रद्द करें"
+  },
+  "colAddress": {
+    "message": "एड्रेस"
+  },
+  "colValue": {
+    "message": "मान"
+  },
+  "colPrevious": {
+    "message": "पिछला"
+  },
+  "colType": {
+    "message": "प्रकार"
+  },
+  "colDescription": {
+    "message": "विवरण"
+  },
+  "freezeTitle": {
+    "message": "मान फ़्रीज़ करें"
+  },
+  "msTitle": {
+    "message": "फ़्रीज़ अंतराल ms में (0 = हर फ़्रेम)"
+  },
+  "resultsHint": {
+    "message": "चुनने के लिए क्लिक करें (एक से ज़्यादा के लिए Ctrl/Shift), जोड़ने के लिए डबल-क्लिक करें।"
+  },
+  "addSelected": {
+    "message": "जोड़ें ↓"
+  },
+  "tableTitle": {
+    "message": "एड्रेस तालिका"
+  },
+  "export": {
+    "message": "एक्सपोर्ट"
+  },
+  "exportTitle": {
+    "message": "तालिका एक्सपोर्ट करें (JSON)"
+  },
+  "import": {
+    "message": "इम्पोर्ट"
+  },
+  "importTitle": {
+    "message": "तालिका इम्पोर्ट करें (JSON)"
+  },
+  "tableEmpty": {
+    "message": "अभी कोई एड्रेस नहीं है। इन्हें नतीजों से या हाथ से जोड़ें।"
+  },
+  "phManualAddr": {
+    "message": "एड्रेस (hex)"
+  },
+  "add": {
+    "message": "जोड़ें"
+  },
+  "remove": {
+    "message": "हटाएँ"
+  },
+  "memViewer": {
+    "message": "मेमोरी व्यूअर"
+  },
+  "viewInMemory": {
+    "message": "मेमोरी व्यूअर में दिखाएँ"
+  },
+  "memSize": {
+    "message": "आकार $P1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "textLen": {
+    "message": "$P1$ बाइट",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "mode_exact": {
+    "message": "सटीक मान"
+  },
+  "mode_bigger": {
+    "message": "इससे बड़ा"
+  },
+  "mode_smaller": {
+    "message": "इससे छोटा"
+  },
+  "mode_between": {
+    "message": "इनके बीच"
+  },
+  "mode_unknown": {
+    "message": "अज्ञात शुरुआती मान"
+  },
+  "mode_increased": {
+    "message": "बढ़ा"
+  },
+  "mode_decreased": {
+    "message": "घटा"
+  },
+  "mode_increasedBy": {
+    "message": "इतना बढ़ा"
+  },
+  "mode_decreasedBy": {
+    "message": "इतना घटा"
+  },
+  "mode_changed": {
+    "message": "बदला"
+  },
+  "mode_unchanged": {
+    "message": "नहीं बदला"
+  },
+  "frameMain": {
+    "message": "मुख्य"
+  },
+  "noMemoryOption": {
+    "message": "— कोई wasm मेमोरी नहीं —"
+  },
+  "noMemoryMsg": {
+    "message": "इस टैब में कोई WebAssembly मेमोरी नहीं मिली। अगर पेज एक्सटेंशन इंस्टॉल होने से पहले ही खुला था, तो उसे फिर से लोड करें।"
+  },
+  "noTab": {
+    "message": "कोई सक्रिय टैब नहीं"
+  },
+  "noResponse": {
+    "message": "पेज ने जवाब नहीं दिया"
+  },
+  "scanInfo": {
+    "message": "स्कैन $P1$ · $P2$ मिले",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "scanShowing": {
+    "message": "($P1$ दिखाए जा रहे हैं)",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "scanTruncated": {
+    "message": "(टेक्स्ट नतीजे सीमित)"
+  },
+  "scanDone": {
+    "message": "$P2$ ms में $P1$ नतीजे",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "selectMemory": {
+    "message": "एक मेमोरी चुनें"
+  },
+  "defaultDesc": {
+    "message": "एड्रेस $P1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "invalidAddr": {
+    "message": "अमान्य एड्रेस (hex इस्तेमाल करें, जैसे 1A2B0)"
+  },
+  "imported": {
+    "message": "$P1$ एड्रेस इम्पोर्ट किए गए",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "importFailed": {
+    "message": "इम्पोर्ट विफल: $P1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "invalidFile": {
+    "message": "अमान्य फ़ाइल"
+  },
+  "err_memGone": {
+    "message": "मेमोरी #$P1$ अब मौजूद नहीं है",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "err_badType": {
+    "message": "अमान्य प्रकार: $P1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "err_emptyValue": {
+    "message": "कोई मान डालें"
+  },
+  "err_badValue": {
+    "message": "अमान्य मान: $P1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "err_badMode": {
+    "message": "अमान्य स्कैन प्रकार: $P1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "err_cancelled": {
+    "message": "स्कैन रद्द किया गया"
+  },
+  "err_busy": {
+    "message": "एक स्कैन पहले से चल रहा है"
+  },
+  "err_tooLarge": {
+    "message": "मेमोरी बहुत बड़ी है (memory64 समर्थित नहीं है)"
+  },
+  "err_nextOnly": {
+    "message": "यह स्कैन प्रकार सिर्फ़ अगले स्कैन में उपलब्ध है"
+  },
+  "err_firstOnly": {
+    "message": "\"अज्ञात शुरुआती मान\" सिर्फ़ पहले स्कैन में उपलब्ध है"
+  },
+  "err_noScan": {
+    "message": "कोई सक्रिय स्कैन नहीं"
+  },
+  "err_noUndo": {
+    "message": "पूर्ववत करने के लिए कुछ नहीं"
+  },
+  "err_outOfRange": {
+    "message": "एड्रेस मेमोरी के बाहर है"
+  },
+  "err_noKey": {
+    "message": "फ़्रीज़ कुंजी मौजूद नहीं है"
+  },
+  "err_strMode": {
+    "message": "टेक्स्ट में सिर्फ़ सटीक मान, बदला और नहीं बदला समर्थित हैं"
+  },
+  "err_unknownCmd": {
+    "message": "अज्ञात कमांड: $P1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "err_workerGone": {
+    "message": "Worker अब मौजूद नहीं है"
+  },
+  "err_workerTimeout": {
+    "message": "Worker ने जवाब नहीं दिया"
+  },
+  "err_engineTimeout": {
+    "message": "इंजन ने जवाब नहीं दिया। पेज फिर से लोड करें।"
+  },
+  "ptrTitle": {
+    "message": "पॉइंटर स्कैन"
+  },
+  "ptrTarget": {
+    "message": "लक्ष्य एड्रेस"
+  },
+  "ptrType": {
+    "message": "मान का प्रकार"
+  },
+  "ptrMaxLevel": {
+    "message": "अधिकतम स्तर"
+  },
+  "ptrMaxOffset": {
+    "message": "अधिकतम ऑफ़सेट (hex)"
+  },
+  "ptrStaticStart": {
+    "message": "स्टैटिक क्षेत्र की शुरुआत"
+  },
+  "ptrStaticEnd": {
+    "message": "स्टैटिक क्षेत्र का अंत"
+  },
+  "ptrStatic_heapBase": {
+    "message": "स्टैटिक क्षेत्र wasm बाइनरी से पढ़ा गया (__heap_base तक के डेटा सेगमेंट)।"
+  },
+  "ptrStatic_dataEnd": {
+    "message": "स्टैटिक क्षेत्र wasm बाइनरी से पढ़ा गया (__data_end तक के डेटा सेगमेंट)।"
+  },
+  "ptrStatic_stack": {
+    "message": "स्टैटिक क्षेत्र wasm बाइनरी से पढ़ा गया (स्टैक के शीर्ष तक के डेटा सेगमेंट)।"
+  },
+  "ptrStatic_estimated": {
+    "message": "स्टैटिक क्षेत्र wasm डेटा सेगमेंट से अनुमानित है। ज़रूरत हो तो बदलें।"
+  },
+  "ptrStatic_unknown": {
+    "message": "wasm बाइनरी नहीं पढ़ी जा सकी (शायद पेज एक्सटेंशन से पहले लोड हुआ था)। स्टैटिक क्षेत्र हाथ से सेट करें।"
+  },
+  "ptrScan": {
+    "message": "पॉइंटर स्कैन करें"
+  },
+  "ptrClear": {
+    "message": "साफ़ करें"
+  },
+  "ptrInfo": {
+    "message": "$P1$ पॉइंटर पाथ",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "ptrTruncated": {
+    "message": "(सीमा पूरी हुई)"
+  },
+  "ptrDone": {
+    "message": "$P2$ ms में $P1$ पॉइंटर पाथ",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "ptrColBase": {
+    "message": "बेस"
+  },
+  "ptrColOffsets": {
+    "message": "ऑफ़सेट"
+  },
+  "ptrColResolved": {
+    "message": "→ एड्रेस"
+  },
+  "ptrHint": {
+    "message": "किसी पाथ को तालिका में जोड़ने के लिए उस पर डबल-क्लिक करें। गेम दोबारा शुरू करने के बाद एड्रेस फिर से खोजें और दोबारा स्कैन करें: सिर्फ़ स्थिर पाथ बचते हैं।"
+  },
+  "ptrRescanAddr": {
+    "message": "इस एड्रेस की ओर इशारा करता है"
+  },
+  "ptrRescanValue": {
+    "message": "मान है"
+  },
+  "ptrRescan": {
+    "message": "फिर से स्कैन करें"
+  },
+  "ptrRescanDone": {
+    "message": "$P2$ में से $P1$ पाथ बचे",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "ptrScanThis": {
+    "message": "इस एड्रेस के लिए पॉइंटर स्कैन"
+  },
+  "ptrEntryTitle": {
+    "message": "पॉइंटर: $P1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "err_badRange": {
+    "message": "अमान्य स्टैटिक क्षेत्र"
+  },
+  "err_tooManyPointers": {
+    "message": "बहुत ज़्यादा पॉइंटर उम्मीदवार ($P1$)। स्टैटिक क्षेत्र की शुरुआत बढ़ाएँ।",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "short_i8": {
+    "message": "Int8"
+  },
+  "short_u8": {
+    "message": "UInt8"
+  },
+  "short_i16": {
+    "message": "Int16"
+  },
+  "short_u16": {
+    "message": "UInt16"
+  },
+  "short_i32": {
+    "message": "Int32"
+  },
+  "short_u32": {
+    "message": "UInt32"
+  },
+  "short_i64": {
+    "message": "Int64"
+  },
+  "short_u64": {
+    "message": "UInt64"
+  },
+  "short_f32": {
+    "message": "Float"
+  },
+  "short_f64": {
+    "message": "Double"
+  },
+  "short_str8": {
+    "message": "UTF-8"
+  },
+  "short_str16": {
+    "message": "UTF-16"
+  }
+}

@@ -1,0 +1,537 @@
+{
+  "extName": {
+    "message": "Wasm Cheat Engine",
+    "description": "Extension name"
+  },
+  "extDescription": {
+    "message": "Caută, editează și îngheață valori în memoria WebAssembly a jocurilor web, inclusiv a jocurilor care rulează în Web Workers."
+  },
+  "targetTitle": {
+    "message": "Memoria WebAssembly țintă"
+  },
+  "refreshTitle": {
+    "message": "Reîncarcă lista de memorii"
+  },
+  "labelType": {
+    "message": "Tip"
+  },
+  "labelScan": {
+    "message": "Căutare"
+  },
+  "type_i8": {
+    "message": "Int8 (octet)"
+  },
+  "type_u8": {
+    "message": "UInt8 (octet)"
+  },
+  "type_i16": {
+    "message": "Int16 (2 octeți)"
+  },
+  "type_u16": {
+    "message": "UInt16 (2 octeți)"
+  },
+  "type_i32": {
+    "message": "Int32 (4 octeți)"
+  },
+  "type_u32": {
+    "message": "UInt32 (4 octeți)"
+  },
+  "type_i64": {
+    "message": "Int64 (8 octeți)"
+  },
+  "type_u64": {
+    "message": "UInt64 (8 octeți)"
+  },
+  "type_f32": {
+    "message": "Float (4 octeți)"
+  },
+  "type_f64": {
+    "message": "Double (8 octeți)"
+  },
+  "type_str8": {
+    "message": "Text (UTF-8)"
+  },
+  "type_str16": {
+    "message": "Text (UTF-16)"
+  },
+  "type_num": {
+    "message": "Toate tipurile numerice"
+  },
+  "type_all": {
+    "message": "Toate tipurile"
+  },
+  "groupNumeric": {
+    "message": "Numerice"
+  },
+  "groupText": {
+    "message": "Text"
+  },
+  "groupMulti": {
+    "message": "Multiple"
+  },
+  "phValue": {
+    "message": "Valoare"
+  },
+  "phFrom": {
+    "message": "De la"
+  },
+  "phTo": {
+    "message": "Până la"
+  },
+  "phText": {
+    "message": "Text"
+  },
+  "aligned": {
+    "message": "Aliniat"
+  },
+  "alignedTitle": {
+    "message": "Verifică doar adresele aliniate la dimensiunea tipului (mai rapid). Debifează pentru a căuta octet cu octet."
+  },
+  "caseInsensitive": {
+    "message": "Ignoră majusculele"
+  },
+  "firstScan": {
+    "message": "Prima căutare"
+  },
+  "nextScan": {
+    "message": "Căutarea următoare"
+  },
+  "undo": {
+    "message": "Anulează"
+  },
+  "undoTitle": {
+    "message": "Anulează ultima căutare"
+  },
+  "newScan": {
+    "message": "Căutare nouă"
+  },
+  "cancel": {
+    "message": "Renunță"
+  },
+  "colAddress": {
+    "message": "Adresă"
+  },
+  "colValue": {
+    "message": "Valoare"
+  },
+  "colPrevious": {
+    "message": "Anterioară"
+  },
+  "colType": {
+    "message": "Tip"
+  },
+  "colDescription": {
+    "message": "Descriere"
+  },
+  "freezeTitle": {
+    "message": "Îngheață valoarea"
+  },
+  "msTitle": {
+    "message": "Intervalul de înghețare în ms (0 = la fiecare cadru)"
+  },
+  "resultsHint": {
+    "message": "Clic pentru a selecta (Ctrl/Shift pentru mai multe), dublu clic pentru a adăuga."
+  },
+  "addSelected": {
+    "message": "Adaugă ↓"
+  },
+  "tableTitle": {
+    "message": "Tabelul de adrese"
+  },
+  "export": {
+    "message": "Exportă"
+  },
+  "exportTitle": {
+    "message": "Exportă tabelul (JSON)"
+  },
+  "import": {
+    "message": "Importă"
+  },
+  "importTitle": {
+    "message": "Importă tabelul (JSON)"
+  },
+  "tableEmpty": {
+    "message": "Încă nu există adrese. Adaugă-le din rezultate sau manual."
+  },
+  "phManualAddr": {
+    "message": "Adresă (hex)"
+  },
+  "add": {
+    "message": "Adaugă"
+  },
+  "remove": {
+    "message": "Elimină"
+  },
+  "memViewer": {
+    "message": "Vizualizator de memorie"
+  },
+  "viewInMemory": {
+    "message": "Arată în vizualizatorul de memorie"
+  },
+  "memSize": {
+    "message": "dimensiune $P1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "textLen": {
+    "message": "$P1$ octeți",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "mode_exact": {
+    "message": "Valoare exactă"
+  },
+  "mode_bigger": {
+    "message": "Mai mare decât"
+  },
+  "mode_smaller": {
+    "message": "Mai mică decât"
+  },
+  "mode_between": {
+    "message": "Între"
+  },
+  "mode_unknown": {
+    "message": "Valoare inițială necunoscută"
+  },
+  "mode_increased": {
+    "message": "A crescut"
+  },
+  "mode_decreased": {
+    "message": "A scăzut"
+  },
+  "mode_increasedBy": {
+    "message": "A crescut cu"
+  },
+  "mode_decreasedBy": {
+    "message": "A scăzut cu"
+  },
+  "mode_changed": {
+    "message": "S-a schimbat"
+  },
+  "mode_unchanged": {
+    "message": "Neschimbată"
+  },
+  "frameMain": {
+    "message": "principal"
+  },
+  "noMemoryOption": {
+    "message": "— nicio memorie wasm —"
+  },
+  "noMemoryMsg": {
+    "message": "Nu s-a găsit nicio memorie WebAssembly în această filă. Dacă pagina era deja deschisă înainte de instalarea extensiei, reîncarc-o."
+  },
+  "noTab": {
+    "message": "Nicio filă activă"
+  },
+  "noResponse": {
+    "message": "Pagina nu a răspuns"
+  },
+  "scanInfo": {
+    "message": "Căutarea $P1$ · $P2$ găsite",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "scanShowing": {
+    "message": "(se afișează $P1$)",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "scanTruncated": {
+    "message": "(rezultatele text sunt limitate)"
+  },
+  "scanDone": {
+    "message": "$P1$ rezultat(e) în $P2$ ms",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "selectMemory": {
+    "message": "Selectează o memorie"
+  },
+  "defaultDesc": {
+    "message": "Adresa $P1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "invalidAddr": {
+    "message": "Adresă invalidă (folosește hex, de ex. 1A2B0)"
+  },
+  "imported": {
+    "message": "$P1$ adresă(e) importate",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "importFailed": {
+    "message": "Importul a eșuat: $P1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "invalidFile": {
+    "message": "Fișier invalid"
+  },
+  "err_memGone": {
+    "message": "Memoria #$P1$ nu mai există",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "err_badType": {
+    "message": "Tip invalid: $P1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "err_emptyValue": {
+    "message": "Introdu o valoare"
+  },
+  "err_badValue": {
+    "message": "Valoare invalidă: $P1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "err_badMode": {
+    "message": "Tip de căutare invalid: $P1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "err_cancelled": {
+    "message": "Căutare anulată"
+  },
+  "err_busy": {
+    "message": "O căutare rulează deja"
+  },
+  "err_tooLarge": {
+    "message": "Memorie prea mare (memory64 nu este suportat)"
+  },
+  "err_nextOnly": {
+    "message": "Acest tip de căutare este disponibil doar la căutarea următoare"
+  },
+  "err_firstOnly": {
+    "message": "„Valoare inițială necunoscută” este disponibilă doar la prima căutare"
+  },
+  "err_noScan": {
+    "message": "Nicio căutare activă"
+  },
+  "err_noUndo": {
+    "message": "Nimic de anulat"
+  },
+  "err_outOfRange": {
+    "message": "Adresă în afara memoriei"
+  },
+  "err_noKey": {
+    "message": "Lipsește cheia de înghețare"
+  },
+  "err_strMode": {
+    "message": "Textul acceptă doar valoare exactă, s-a schimbat și neschimbată"
+  },
+  "err_unknownCmd": {
+    "message": "Comandă necunoscută: $P1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "err_workerGone": {
+    "message": "Worker-ul nu mai există"
+  },
+  "err_workerTimeout": {
+    "message": "Worker-ul nu a răspuns"
+  },
+  "err_engineTimeout": {
+    "message": "Motorul nu a răspuns. Reîncarcă pagina."
+  },
+  "ptrTitle": {
+    "message": "Scanare de pointeri"
+  },
+  "ptrTarget": {
+    "message": "Adresa țintă"
+  },
+  "ptrType": {
+    "message": "Tipul valorii"
+  },
+  "ptrMaxLevel": {
+    "message": "Nivel maxim"
+  },
+  "ptrMaxOffset": {
+    "message": "Offset maxim (hex)"
+  },
+  "ptrStaticStart": {
+    "message": "Începutul regiunii statice"
+  },
+  "ptrStaticEnd": {
+    "message": "Sfârșitul regiunii statice"
+  },
+  "ptrStatic_heapBase": {
+    "message": "Regiune statică citită din binarul wasm (segmentele de date până la __heap_base)."
+  },
+  "ptrStatic_dataEnd": {
+    "message": "Regiune statică citită din binarul wasm (segmentele de date până la __data_end)."
+  },
+  "ptrStatic_stack": {
+    "message": "Regiune statică citită din binarul wasm (segmentele de date până la vârful stivei)."
+  },
+  "ptrStatic_estimated": {
+    "message": "Regiune statică estimată din segmentele de date wasm. Ajusteaz-o dacă e nevoie."
+  },
+  "ptrStatic_unknown": {
+    "message": "Binarul wasm nu a putut fi citit (probabil pagina s-a încărcat înaintea extensiei). Setează manual regiunea statică."
+  },
+  "ptrScan": {
+    "message": "Scanează pointeri"
+  },
+  "ptrClear": {
+    "message": "Golește"
+  },
+  "ptrInfo": {
+    "message": "$P1$ cale(căi) de pointeri",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "ptrTruncated": {
+    "message": "(limită atinsă)"
+  },
+  "ptrDone": {
+    "message": "$P1$ cale(căi) de pointeri în $P2$ ms",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "ptrColBase": {
+    "message": "Bază"
+  },
+  "ptrColOffsets": {
+    "message": "Offseturi"
+  },
+  "ptrColResolved": {
+    "message": "→ Adresă"
+  },
+  "ptrHint": {
+    "message": "Dublu clic pe o cale pentru a o adăuga în tabel. După repornirea jocului, găsește din nou adresa și rescanează: rămân doar căile stabile."
+  },
+  "ptrRescanAddr": {
+    "message": "Indică spre adresa"
+  },
+  "ptrRescanValue": {
+    "message": "Valoarea este"
+  },
+  "ptrRescan": {
+    "message": "Rescanează"
+  },
+  "ptrRescanDone": {
+    "message": "$P1$ din $P2$ căi păstrate",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "ptrScanThis": {
+    "message": "Scanare de pointeri pentru această adresă"
+  },
+  "ptrEntryTitle": {
+    "message": "Pointer: $P1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "err_badRange": {
+    "message": "Regiune statică invalidă"
+  },
+  "err_tooManyPointers": {
+    "message": "Prea mulți candidați la pointer ($P1$). Mărește începutul regiunii statice.",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "short_i8": {
+    "message": "Int8"
+  },
+  "short_u8": {
+    "message": "UInt8"
+  },
+  "short_i16": {
+    "message": "Int16"
+  },
+  "short_u16": {
+    "message": "UInt16"
+  },
+  "short_i32": {
+    "message": "Int32"
+  },
+  "short_u32": {
+    "message": "UInt32"
+  },
+  "short_i64": {
+    "message": "Int64"
+  },
+  "short_u64": {
+    "message": "UInt64"
+  },
+  "short_f32": {
+    "message": "Float"
+  },
+  "short_f64": {
+    "message": "Double"
+  },
+  "short_str8": {
+    "message": "UTF-8"
+  },
+  "short_str16": {
+    "message": "UTF-16"
+  }
+}

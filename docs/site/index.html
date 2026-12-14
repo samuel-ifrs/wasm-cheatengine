@@ -58,7 +58,9 @@
       code { background: #1d272e; border-radius: 4px; padding: 1px 5px; font-size: 0.9em; }
       footer { padding: 30px 0 50px; color: var(--muted); font-size: 14px; border-top: 1px solid var(--line); }
       [data-lang] { display: none; }
-      html[lang='en'] [data-lang='en'], html[lang='pt'] [data-lang='pt'] { display: revert; }
+      html[lang='en'] [data-lang~='en'], html[lang='pt'] [data-lang~='pt'],
+      html[lang='ro'] [data-lang~='ro'], html[lang='hi'] [data-lang~='hi'] { display: revert; }
+      .lang { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
       @media (max-width: 860px) {
         .hero, .two { grid-template-columns: 1fr; }
         .grid { grid-template-columns: 1fr; }
@@ -72,6 +74,8 @@
         <div class="lang">
           <button data-set="en">English</button>
           <button data-set="pt">Português</button>
+          <button data-set="ro">Română</button>
+          <button data-set="hi">हिन्दी</button>
         </div>
       </header>
 
@@ -81,18 +85,20 @@
           <h1>Wasm<span>Cheat Engine</span></h1>
           <p class="tag" data-lang="en">A Cheat Engine for WebAssembly games, right inside Chrome. Scan memory, edit and freeze values, and find stable pointers. Even in games running inside Web Workers.</p>
           <p class="tag" data-lang="pt">Um Cheat Engine para jogos WebAssembly, direto no Chrome. Busque valores na memória, edite, congele e ache ponteiros estáveis. Até em jogos que rodam dentro de Web Workers.</p>
+          <p class="tag" data-lang="ro">Un Cheat Engine pentru jocuri WebAssembly, direct în Chrome. Caută valori în memorie, editează-le, îngheață-le și găsește pointeri stabili. Chiar și în jocurile care rulează în Web Workers.</p>
+          <p class="tag" data-lang="hi">WebAssembly गेम्स के लिए एक Cheat Engine, सीधे Chrome में। मेमोरी में मान खोजें, उन्हें बदलें, फ़्रीज़ करें और स्थिर पॉइंटर ढूँढें। उन गेम्स में भी जो Web Workers के अंदर चलते हैं।</p>
           <div class="btns">
             <a class="btn primary" href="https://chromewebstore.google.com/detail/wasm-cheat-engine/nolhagnbcmpipdlhpfhcbfdfefhjbnoc">
-              <span data-lang="en">Add to Chrome</span><span data-lang="pt">Adicionar ao Chrome</span>
+              <span data-lang="en">Add to Chrome</span><span data-lang="pt">Adicionar ao Chrome</span><span data-lang="ro">Adaugă în Chrome</span><span data-lang="hi">Chrome में जोड़ें</span>
             </a>
             <a class="btn" href="https://github.com/samuel-ifrs/wasm-cheatengine">GitHub</a>
             <a class="btn" href="https://github.com/samuel-ifrs/wasm-cheatengine/releases/latest">
-              <span data-lang="en">Download (zip)</span><span data-lang="pt">Baixar (zip)</span>
+              <span data-lang="en">Download (zip)</span><span data-lang="pt">Baixar (zip)</span><span data-lang="ro">Descarcă (zip)</span><span data-lang="hi">डाउनलोड (zip)</span>
             </a>
           </div>
         </div>
         <div>
-          <img class="shot" data-lang="en" src="screenshot-1.png" alt="Side panel scanning every type at once" />
+          <img class="shot" data-lang="en ro hi" src="screenshot-1.png" alt="Side panel scanning every type at once" />
           <img class="shot" data-lang="pt" src="screenshot-1-pt.png" alt="Painel lateral buscando em todos os tipos" />
         </div>
       </div>
@@ -100,36 +106,50 @@
       <section>
         <h2 data-lang="en">Features</h2>
         <h2 data-lang="pt">Funcionalidades</h2>
+        <h2 data-lang="ro">Funcționalități</h2>
+        <h2 data-lang="hi">सुविधाएँ</h2>
         <div class="grid">
           <div class="card">
-            <h3 data-lang="en">Every type at once</h3><h3 data-lang="pt">Todos os tipos de uma vez</h3>
+            <h3 data-lang="en">Every type at once</h3><h3 data-lang="pt">Todos os tipos de uma vez</h3><h3 data-lang="ro">Toate tipurile deodată</h3><h3 data-lang="hi">सभी प्रकार एक साथ</h3>
             <p data-lang="en">Int8 to UInt64, Float, Double and text (UTF-8 / UTF-16), or all of them in a single scan.</p>
             <p data-lang="pt">Int8 a UInt64, Float, Double e texto (UTF-8 / UTF-16), ou todos numa busca só.</p>
+            <p data-lang="ro">De la Int8 la UInt64, Float, Double și text (UTF-8 / UTF-16), sau toate într-o singură căutare.</p>
+            <p data-lang="hi">Int8 से UInt64, Float, Double और टेक्स्ट (UTF-8 / UTF-16), या सब एक ही स्कैन में।</p>
           </div>
           <div class="card">
-            <h3 data-lang="en">Classic scan flow</h3><h3 data-lang="pt">Fluxo clássico de busca</h3>
+            <h3 data-lang="en">Classic scan flow</h3><h3 data-lang="pt">Fluxo clássico de busca</h3><h3 data-lang="ro">Fluxul clasic de căutare</h3><h3 data-lang="hi">क्लासिक स्कैन फ़्लो</h3>
             <p data-lang="en">Exact, bigger, smaller, between or unknown initial value, then increased, decreased, changed, unchanged… with undo.</p>
             <p data-lang="pt">Exato, maior, menor, entre ou valor desconhecido, depois aumentou, diminuiu, mudou, não mudou… com desfazer.</p>
+            <p data-lang="ro">Exact, mai mare, mai mic, între sau valoare inițială necunoscută, apoi a crescut, a scăzut, s-a schimbat, neschimbat… cu anulare.</p>
+            <p data-lang="hi">सटीक, बड़ा, छोटा, बीच में या अज्ञात शुरुआती मान, फिर बढ़ा, घटा, बदला, नहीं बदला… पूर्ववत करने के साथ।</p>
           </div>
           <div class="card">
-            <h3 data-lang="en">Freeze with a timer</h3><h3 data-lang="pt">Freeze com timer</h3>
+            <h3 data-lang="en">Freeze with a timer</h3><h3 data-lang="pt">Freeze com timer</h3><h3 data-lang="ro">Înghețare cu temporizator</h3><h3 data-lang="hi">टाइमर के साथ फ़्रीज़</h3>
             <p data-lang="en">Edit any value and keep it frozen, with a per-entry interval in ms or on every frame.</p>
             <p data-lang="pt">Edite qualquer valor e mantenha congelado, com intervalo por linha em ms ou a cada frame.</p>
+            <p data-lang="ro">Editează orice valoare și ține-o înghețată, cu un interval per rând în ms sau la fiecare cadru.</p>
+            <p data-lang="hi">कोई भी मान बदलें और उसे फ़्रीज़ रखें, हर एंट्री के लिए ms में अंतराल या हर फ़्रेम पर।</p>
           </div>
           <div class="card">
-            <h3 data-lang="en">Pointer scan</h3><h3 data-lang="pt">Busca de ponteiros</h3>
+            <h3 data-lang="en">Pointer scan</h3><h3 data-lang="pt">Busca de ponteiros</h3><h3 data-lang="ro">Scanare de pointeri</h3><h3 data-lang="hi">पॉइंटर स्कैन</h3>
             <p data-lang="en">Like Cheat Engine's: pointer paths from the module's static region, plus rescan after restarting the game.</p>
             <p data-lang="pt">Igual à do Cheat Engine: caminhos a partir da região estática do módulo, com rescan depois de reiniciar o jogo.</p>
+            <p data-lang="ro">Ca în Cheat Engine: căi de pointeri din regiunea statică a modulului, plus rescanare după repornirea jocului.</p>
+            <p data-lang="hi">Cheat Engine जैसा: मॉड्यूल के स्टैटिक क्षेत्र से पॉइंटर पाथ, और गेम दोबारा शुरू करने के बाद फिर से स्कैन।</p>
           </div>
           <div class="card">
-            <h3 data-lang="en">Web Workers</h3><h3 data-lang="pt">Web Workers</h3>
+            <h3 data-lang="en ro hi">Web Workers</h3><h3 data-lang="pt">Web Workers</h3>
             <p data-lang="en">Injects itself into the game's workers automatically, where other extensions can't reach.</p>
             <p data-lang="pt">Se injeta sozinha nos workers do jogo, onde outras extensões não alcançam.</p>
+            <p data-lang="ro">Se injectează singură în workerii jocului, acolo unde alte extensii nu ajung.</p>
+            <p data-lang="hi">गेम के workers में अपने-आप इंजेक्ट हो जाता है, जहाँ दूसरे एक्सटेंशन नहीं पहुँच पाते।</p>
           </div>
           <div class="card">
-            <h3 data-lang="en">Private and open source</h3><h3 data-lang="pt">Privada e open source</h3>
-            <p data-lang="en">Runs locally, collects no data, no network requests. MIT licensed. 10 languages.</p>
-            <p data-lang="pt">Roda localmente, não coleta dados nem faz requisições. Licença MIT. 10 idiomas.</p>
+            <h3 data-lang="en">Private and open source</h3><h3 data-lang="pt">Privada e open source</h3><h3 data-lang="ro">Privată și open source</h3><h3 data-lang="hi">निजी और ओपन सोर्स</h3>
+            <p data-lang="en">Runs locally, collects no data, no network requests. MIT licensed. 12 languages.</p>
+            <p data-lang="pt">Roda localmente, não coleta dados nem faz requisições. Licença MIT. 12 idiomas.</p>
+            <p data-lang="ro">Rulează local, nu colectează date, nu face cereri în rețea. Licență MIT. 12 limbi.</p>
+            <p data-lang="hi">लोकल चलता है, कोई डेटा इकट्ठा नहीं करता, कोई नेटवर्क अनुरोध नहीं। MIT लाइसेंस। 12 भाषाएँ।</p>
           </div>
         </div>
       </section>
@@ -139,13 +159,19 @@
           <div>
             <h2 data-lang="en">Games in Web Workers</h2>
             <h2 data-lang="pt">Jogos em Web Workers</h2>
+            <h2 data-lang="ro">Jocuri în Web Workers</h2>
+            <h2 data-lang="hi">Web Workers में गेम्स</h2>
             <p data-lang="en">More and more web games run their whole engine inside a Web Worker. Browser extensions can't run content scripts there, and without <code>SharedArrayBuffer</code> the worker memory isn't visible to the page at all.</p>
             <p data-lang="pt">Cada vez mais jogos web rodam o motor inteiro dentro de um Web Worker. Extensões não conseguem rodar content scripts lá, e sem <code>SharedArrayBuffer</code> a memória do worker nem aparece pra página.</p>
+            <p data-lang="ro">Tot mai multe jocuri web își rulează întregul motor într-un Web Worker. Extensiile nu pot rula content scripts acolo, iar fără <code>SharedArrayBuffer</code> memoria workerului nici nu este vizibilă pentru pagină.</p>
+            <p data-lang="hi">ज़्यादा से ज़्यादा वेब गेम्स अपना पूरा इंजन एक Web Worker के अंदर चलाते हैं। एक्सटेंशन वहाँ content scripts नहीं चला सकते, और <code>SharedArrayBuffer</code> के बिना worker की मेमोरी पेज को दिखती ही नहीं।</p>
             <p data-lang="en">Wasm Cheat Engine intercepts every <code>new Worker()</code>, loads its engine inside the worker before the game, and routes scans, writes and freezes to it. Freezes run on the game's own thread, and it works the same on any game, with nothing specific to it.</p>
             <p data-lang="pt">A Wasm Cheat Engine intercepta todo <code>new Worker()</code>, carrega o engine dentro do worker antes do jogo e roteia busca, escrita e freeze pra ele. O freeze roda na mesma thread do jogo, e funciona igual em qualquer jogo, sem nada específico.</p>
+            <p data-lang="ro">Wasm Cheat Engine interceptează fiecare <code>new Worker()</code>, își încarcă motorul în worker înaintea jocului și trimite acolo căutările, scrierile și înghețările. Înghețarea rulează pe firul de execuție al jocului și funcționează la fel în orice joc, fără nimic specific.</p>
+            <p data-lang="hi">Wasm Cheat Engine हर <code>new Worker()</code> को इंटरसेप्ट करता है, गेम से पहले अपना इंजन worker के अंदर लोड करता है और स्कैन, राइट और फ़्रीज़ वहीं भेजता है। फ़्रीज़ गेम की अपनी थ्रेड पर चलता है, और यह किसी भी गेम पर एक जैसा काम करता है, बिना किसी गेम-विशेष सेटअप के।</p>
           </div>
           <div>
-            <img class="shot" data-lang="en" src="screenshot-2.png" alt="Pointer scan" />
+            <img class="shot" data-lang="en ro hi" src="screenshot-2.png" alt="Pointer scan" />
             <img class="shot" data-lang="pt" src="screenshot-2-pt.png" alt="Busca de ponteiros" />
           </div>
         </div>
@@ -154,6 +180,8 @@
       <section>
         <h2 data-lang="en">How to use</h2>
         <h2 data-lang="pt">Como usar</h2>
+        <h2 data-lang="ro">Cum se folosește</h2>
+        <h2 data-lang="hi">इस्तेमाल कैसे करें</h2>
         <ol data-lang="en">
           <li>Open the game and click the extension icon. The side panel opens next to the page.</li>
           <li>Scan for a value you see on screen, such as your gold.</li>
@@ -168,22 +196,58 @@
           <li>Dê duplo clique num resultado para mandar pra tabela, e edite ou marque ❄ para congelar.</li>
           <li>Clique em ⌖ para achar um caminho de ponteiros que continua funcionando depois de reiniciar o jogo.</li>
         </ol>
+        <ol data-lang="ro">
+          <li>Deschide jocul și apasă pe pictograma extensiei. Panoul lateral se deschide lângă pagină.</li>
+          <li>Caută o valoare pe care o vezi pe ecran, de exemplu aurul tău.</li>
+          <li>Schimb-o în joc și rulează căutarea următoare cu valoarea nouă, până rămân doar câteva rezultate.</li>
+          <li>Dublu clic pe un rezultat pentru a-l adăuga în tabel, apoi editează-l sau bifează ❄ ca să-l îngheți.</li>
+          <li>Apasă pe ⌖ ca să găsești o cale de pointeri care funcționează și după repornirea jocului.</li>
+        </ol>
+        <ol data-lang="hi">
+          <li>गेम खोलें और एक्सटेंशन आइकन पर क्लिक करें। पेज के बगल में साइड पैनल खुल जाएगा।</li>
+          <li>स्क्रीन पर दिख रहा कोई मान खोजें, जैसे आपका गोल्ड।</li>
+          <li>गेम में उसे बदलें और नए मान के साथ अगला स्कैन चलाएँ, जब तक कुछ ही नतीजे न बचें।</li>
+          <li>किसी नतीजे पर डबल-क्लिक करके उसे तालिका में जोड़ें, फिर उसे बदलें या फ़्रीज़ करने के लिए ❄ चेक करें।</li>
+          <li>⌖ पर क्लिक करके ऐसा पॉइंटर पाथ ढूँढें जो गेम दोबारा शुरू करने के बाद भी काम करे।</li>
+        </ol>
         <p data-lang="en">Use it in single-player games or in your own projects. Changing memory in online games may break the game's terms of service.</p>
         <p data-lang="pt">Use em jogos single-player ou nos teus próprios projetos. Alterar memória em jogos online pode violar os termos de uso do jogo.</p>
+        <p data-lang="ro">Folosește-o în jocuri single-player sau în propriile proiecte. Modificarea memoriei în jocurile online poate încălca termenii de utilizare ai jocului.</p>
+        <p data-lang="hi">इसे सिंगल-प्लेयर गेम्स या अपने ख़ुद के प्रोजेक्ट्स में इस्तेमाल करें। ऑनलाइन गेम्स में मेमोरी बदलना गेम की सेवा शर्तों का उल्लंघन हो सकता है।</p>
       </section>
 
       <section>
         <h2 data-lang="en">Inspired by Cheat Engine</h2>
         <h2 data-lang="pt">Inspirado no Cheat Engine</h2>
+        <h2 data-lang="ro">Inspirat de Cheat Engine</h2>
+        <h2 data-lang="hi">Cheat Engine से प्रेरित</h2>
         <p data-lang="en">The idea, the name and the whole workflow come from <a href="https://www.cheatengine.org/">Cheat Engine</a>, the classic open source memory scanner created by Eric Heijnen ("Dark Byte"). First scan and next scan, the address table with frozen values, and the pointer scan with rescan all follow the way Cheat Engine does things, adapted to the WebAssembly memory of a browser tab. Thank you to Dark Byte and to everyone who contributes to <a href="https://github.com/cheat-engine/cheat-engine">Cheat Engine</a>.</p>
         <p data-lang="pt">A ideia, o nome e todo o fluxo de uso vêm do <a href="https://www.cheatengine.org/">Cheat Engine</a>, o clássico scanner de memória open source criado por Eric Heijnen ("Dark Byte"). Primeira busca e próximas buscas, a tabela de endereços com valores congelados e a busca de ponteiros com rescan seguem o jeito do Cheat Engine, adaptados pra memória WebAssembly de uma aba do navegador. Obrigado ao Dark Byte e a todo mundo que contribui com o <a href="https://github.com/cheat-engine/cheat-engine">Cheat Engine</a>.</p>
+        <p data-lang="ro">Ideea, numele și tot fluxul de lucru vin de la <a href="https://www.cheatengine.org/">Cheat Engine</a>, clasicul scanner de memorie open source creat de Eric Heijnen („Dark Byte”). Prima căutare și căutările următoare, tabelul de adrese cu valori înghețate și scanarea de pointeri cu rescanare urmează modul de lucru din Cheat Engine, adaptat la memoria WebAssembly a unei file din browser. Mulțumiri lui Dark Byte și tuturor celor care contribuie la <a href="https://github.com/cheat-engine/cheat-engine">Cheat Engine</a>.</p>
+        <p data-lang="hi">आइडिया, नाम और पूरा वर्कफ़्लो <a href="https://www.cheatengine.org/">Cheat Engine</a> से आया है, जो Eric Heijnen ("Dark Byte") का बनाया हुआ क्लासिक ओपन सोर्स मेमोरी स्कैनर है। पहला स्कैन और अगले स्कैन, फ़्रीज़ किए गए मानों वाली एड्रेस तालिका और फिर से स्कैन वाला पॉइंटर स्कैन, सब कुछ Cheat Engine के तरीक़े पर चलता है, बस ब्राउज़र टैब की WebAssembly मेमोरी के हिसाब से ढाला गया है। Dark Byte और <a href="https://github.com/cheat-engine/cheat-engine">Cheat Engine</a> में योगदान देने वाले हर व्यक्ति का धन्यवाद।</p>
         <p data-lang="en" style="color: var(--muted); font-size: 15px">Wasm Cheat Engine is an independent project, not affiliated with or endorsed by Cheat Engine. It shares no code with it.</p>
         <p data-lang="pt" style="color: var(--muted); font-size: 15px">A Wasm Cheat Engine é um projeto independente, sem afiliação nem endosso do Cheat Engine, e não compartilha código com ele.</p>
+        <p data-lang="ro" style="color: var(--muted); font-size: 15px">Wasm Cheat Engine este un proiect independent, neafiliat cu Cheat Engine și neaprobat de acesta. Nu folosește cod din Cheat Engine.</p>
+        <p data-lang="hi" style="color: var(--muted); font-size: 15px">Wasm Cheat Engine एक स्वतंत्र प्रोजेक्ट है, जो Cheat Engine से संबद्ध या उसके द्वारा समर्थित नहीं है। इसमें Cheat Engine का कोई कोड नहीं है।</p>
+      </section>
+
+      <section>
+        <h2 data-lang="en">Languages</h2>
+        <h2 data-lang="pt">Idiomas</h2>
+        <h2 data-lang="ro">Limbi</h2>
+        <h2 data-lang="hi">भाषाएँ</h2>
+        <p>English · Português · Español · Deutsch · Français · Italiano · Română · Русский · हिन्दी · 日本語 · 简体中文 · 繁體中文</p>
+        <p data-lang="en">The extension follows your browser language. Found a clumsy translation, or want your language to read better? <a href="https://github.com/samuel-ifrs/wasm-cheatengine/issues/new">Open an issue</a> and suggest improvements in your native language, written in your own words.</p>
+        <p data-lang="pt">A extensão segue o idioma do navegador. Achou uma tradução estranha, ou quer que o seu idioma fique melhor? <a href="https://github.com/samuel-ifrs/wasm-cheatengine/issues/new">Abra uma issue</a> sugerindo melhorias no seu idioma nativo, do seu jeito.</p>
+        <p data-lang="ro">Extensia folosește limba browserului. Ai găsit o traducere stângace sau vrei ca limba ta să sune mai bine? <a href="https://github.com/samuel-ifrs/wasm-cheatengine/issues/new">Deschide un issue</a> și propune îmbunătățiri în limba ta maternă, cu propriile cuvinte.</p>
+        <p data-lang="hi">एक्सटेंशन आपके ब्राउज़र की भाषा में चलता है। कोई अनुवाद अटपटा लगा, या चाहते हैं कि आपकी भाषा और बेहतर लगे? <a href="https://github.com/samuel-ifrs/wasm-cheatengine/issues/new">एक issue खोलें</a> और अपनी मातृभाषा में, अपने शब्दों में सुधार सुझाएँ।</p>
       </section>
 
       <footer>
         <span data-lang="en">Made by Samuel Andrade · Inspired by <a href="https://www.cheatengine.org/">Cheat Engine</a> · <a href="privacy.html">Privacy policy</a> · <a href="https://github.com/samuel-ifrs/wasm-cheatengine/issues">Support</a> · MIT license</span>
         <span data-lang="pt">Feito por Samuel Andrade · Inspirado no <a href="https://www.cheatengine.org/">Cheat Engine</a> · <a href="privacy.html">Política de privacidade</a> · <a href="https://github.com/samuel-ifrs/wasm-cheatengine/issues">Suporte</a> · Licença MIT</span>
+        <span data-lang="ro">Creat de Samuel Andrade · Inspirat de <a href="https://www.cheatengine.org/">Cheat Engine</a> · <a href="privacy.html">Politica de confidențialitate</a> · <a href="https://github.com/samuel-ifrs/wasm-cheatengine/issues">Suport</a> · Licență MIT</span>
+        <span data-lang="hi">Samuel Andrade द्वारा बनाया गया · <a href="https://www.cheatengine.org/">Cheat Engine</a> से प्रेरित · <a href="privacy.html">गोपनीयता नीति</a> · <a href="https://github.com/samuel-ifrs/wasm-cheatengine/issues">सहायता</a> · MIT लाइसेंस</span>
       </footer>
     </div>
     <script>
@@ -194,7 +258,8 @@
       };
       let saved = null;
       try { saved = localStorage.getItem('wasmce-lang'); } catch {}
-      setLang(saved || (/^pt/i.test(navigator.language) ? 'pt' : 'en'));
+      const nav = (navigator.language || '').slice(0, 2).toLowerCase();
+      setLang(['pt', 'ro', 'hi', 'en'].includes(saved) ? saved : ['pt', 'ro', 'hi'].includes(nav) ? nav : 'en');
       document.querySelectorAll('.lang button').forEach((b) => b.addEventListener('click', () => setLang(b.dataset.set)));
     </script>
   </body>

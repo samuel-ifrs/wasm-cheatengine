@@ -4,7 +4,7 @@ Material to fill in the Developer Dashboard. Copy each block into the matching f
 
 ## Package
 
-Upload `dist/wasm-cheat-engine-<version>.zip` (`npm run build`). The name and the short description come from `_locales/*/messages.json` (10 languages), so the store shows them in each user's language.
+Upload `dist/wasm-cheat-engine-<version>.zip` (`npm run build`). The name and the short description come from `_locales/*/messages.json` (12 languages), so the store shows them in each user's language.
 
 ## Store listing
 
@@ -36,7 +36,7 @@ FEATURES
 • Pointer scan like Cheat Engine's: find pointer paths from the static region of the wasm module, then rescan after restarting the game to keep only stable paths
 • Hex memory viewer
 • Tables saved per site, with JSON export and import
-• Available in 10 languages
+• Available in 12 languages
 
 GAMES IN WEB WORKERS
 More and more web games run their engine inside a Web Worker, where browser extensions normally can't reach. Wasm Cheat Engine injects itself into the game's workers automatically, with nothing specific to any game, so it also works on games other tools can't even see. Freezes and scans run inside the worker, on the game's own thread.
@@ -68,7 +68,7 @@ FUNCIONALIDADES
 • Busca de ponteiros igual à do Cheat Engine: acha caminhos de ponteiros a partir da região estática do módulo wasm e faz rescan depois de reiniciar o jogo para sobrar só os caminhos estáveis
 • Visualizador hex da memória
 • Tabelas salvas por site, com exportação e importação em JSON
-• Disponível em 10 idiomas
+• Disponível em 12 idiomas
 
 JOGOS EM WEB WORKERS
 Cada vez mais jogos web rodam o motor dentro de um Web Worker, onde extensões normalmente não alcançam. A Wasm Cheat Engine se injeta sozinha nos workers do jogo, sem nada específico de um jogo, então funciona até em jogos que outras ferramentas nem enxergam. Freeze e busca rodam dentro do worker, na mesma thread do jogo.
